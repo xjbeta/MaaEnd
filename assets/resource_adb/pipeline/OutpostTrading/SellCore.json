@@ -65,6 +65,18 @@
             },
             "OutOfRangeOverrideEnable": "OutpostTradingReserveAlreadySatisfied",
             "TargetReachableOverrideEnable": "OutpostTradingReserveQuantityReached"
+        },
+        // BetterSliding 节点没有 recognition（默认 DirectHit），识别框是空的 [0,0,0,0]，
+        // 只写 80 时 wait_freezes 取不到目标框，直接报 failed to get target rect 并跳过冻结等待。
+        // 这里改用售卖数量面板（可用数量 + 滑条数量）作为冻结目标：滑条停下后数字区域静止才算稳定。
+        "post_wait_freezes": {
+            "time": 80,
+            "target": [
+                1073,
+                327,
+                193,
+                237
+            ]
         }
     },
     "OutpostTradingCheckZeroStockText": {
@@ -81,6 +93,27 @@
             240,
             109,
             26
+        ]
+    },
+    "OutpostTradingSubmitTrade": {
+        // 识别只作「是否停在交易面板」的闸门，点击位置改用截图量取的固定点：
+        // 不写 target 时框架会在 OCR 文本框（[975,615,300,105]，覆盖按钮下方空白）
+        // 内随机取点，落点可能不在按钮命中区内。
+        // 该点落在 1280×720 实机成功点击的 x∈[1175,1212]、y∈[633,660] 区域内。
+        "target": [
+            1174,
+            641,
+            8,
+            8
+        ]
+    },
+    "OutpostTradingSubmitTradeWithReserve": {
+        // 同上，按保留数量售卖时也固定到「交易」文字中心。
+        "target": [
+            1174,
+            641,
+            8,
+            8
         ]
     }
 }

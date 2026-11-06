@@ -6,5 +6,21 @@
             160,
             28
         ]
+    },
+    "OutpostTradingOpenRestoreOperatorList": {
+        // 联络干员按钮本身命中（模板 0.99~1.000），点击点就是按钮中心，但列表没打开：
+        // 2026-11-16 10:09:41 点击后 20 s 内 `OutpostTradingInRestoreOperatorList` 一直不命中，
+        // 节点失败，整个据点交易中断；属于出售完成后的低帧率点击被吞。
+        // 改成「点击 → 等列表 → 没等到重点」兜底（最多 3 次，4 s 一次）。
+        "action": "Custom",
+        "custom_action": "RepeatUntilFoundAction",
+        "custom_action_param": {
+            "action": "Click",
+            "wait_nodes": [
+                "OutpostTradingInRestoreOperatorList"
+            ],
+            "repeat_count": 3,
+            "interval_ms": 4000
+        }
     }
 }
