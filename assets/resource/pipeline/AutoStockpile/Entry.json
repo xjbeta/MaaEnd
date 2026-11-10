@@ -11,14 +11,95 @@
             }
         }
     },
+    // 切换校验 + 补点：点击弹性 tab 后必须确认 tab 真的变浅（选中态）。
+    //
+    // 这里用顶部 tab 的模板而不是侧边栏图标：`ElasticGoodsButtonSelected` 在
+    // 点击前 0.416、点击后 0.969，区分度足够；而侧边栏两张模板近乎互补
+    // （未选中 median=70、选中 median=253），在浅色空白处也能得 0.99，
+    // 2026-11-19 11:02:51 的 0.993 就落在两个图标之间的空白 [25,323,35,35]。
+    //
+    // 原实现把 `ElasticGoodsSelected` 放在 SelectMarket 的识别条件里，
+    // 而它本身就是「切换成功」的结果 —— 一旦那一次点击被吞，条件永远不成立，
+    // 于是 20 s 空转 2418 次失败。现在改成「先点，再校验，失败补点」。
+    //
+    // 冻结等待挂在 AutoStockpileGotoElasticGoods 的 post_wait_freezes 上，不在这里：
+    // `pre_wait_freezes` 是在「识别通过之后、执行动作之前」生效，救不了首次识别。
+    // 2026-11-19 13:01:16 的顺序就是 Recognition.Succeeded → WaitFreezes → Action，
+    // 首次识别仍然在点击后 +37 ms 拿到 0.499（tab 淡入动画中）并失败，轮询 7 次、
+    // 到 +194 ms 才命中。`post_wait_freezes` 才是「点击后等画面稳定，再识别 next」。
+    "AutoStockpileEnsureElasticTab": {
+        "desc": "确认已切到弹性物资 tab，未切换则重点弹性 tab",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockpileElasticGoodsSelected"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoStockpileSelectMarket"
+        ],
+        "on_error": [
+            "AutoStockpileSwitchElasticTab"
+        ]
+    },
+    "AutoStockpileSwitchElasticTab": {
+        "desc": "点击弹性需求物资 tab 并等待切换生效，最多 3 次",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockpileElasticGoodsButton"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "AutoStockpileElasticGoodsSelected"
+                    ],
+                    "repeat_count": 3,
+                    "interval_ms": 3000
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoStockpileSelectMarket"
+        ],
+        "on_error": [
+            "AutoStockpileTabSwitchFailed"
+        ]
+    },
+    "AutoStockpileTabSwitchFailed": {
+        "desc": "切换弹性物资 tab 连续失败：停下，避免在稳定物资页继续买错货",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "FalseAction"
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
     "AutoStockpileSelectMarket": {
         "desc": "将所有可购买物品展示在窗口中",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "AutoStockpileFindMarketSidebar",
-                    "AutoStockpileElasticGoodsSelected"
+                    "AutoStockpileFindMarketSidebar"
                 ]
             }
         },
@@ -126,10 +207,23 @@
             "type": "Click",
             "param": {}
         },
+        // 点击后等顶部 tab 栏渲染完再让 AutoStockpileEnsureElasticTab 判定。
+        // tab 栏实测：x 76..800，选中态是浅色（≈236）、未选中是深色（≈72），
+        // 切换时两半在同一条 y≈120..156 的横带上对调，淡入动画约 180~190 ms。
+        // 不写 target 会只等模板命中的那一小块，覆盖不到整条 tab 栏。
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                76,
+                120,
+                724,
+                36
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoStockpileSelectMarket"
+            "AutoStockpileEnsureElasticTab"
         ]
     },
     "AutoStockpileFindMarketSidebar": {
