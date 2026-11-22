@@ -36,6 +36,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/pipelineoverride"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/poststop"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/repeataction"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/retrytask"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/schedule"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/sprayscan"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/subtask"
@@ -106,6 +107,7 @@ func registerAll() {
 	controllername.Register()
 	windowocclusion.Register()
 	repeataction.Register()
+	retrytask.Register()
 	poststop.Register()
 	schedule.Register()
 
