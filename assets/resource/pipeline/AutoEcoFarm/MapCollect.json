@@ -4,7 +4,9 @@
         "pre_delay": 0,
         "anchor": {
             "__AutoEcoFarmFindFacilityAnchor": "__AutoEcoFarmFindWulingCityFarm",
-            "__AutoEcoFarmStoreFacilityAnchor": "__AutoEcoFarmStoreWulingCityFarm"
+            "__AutoEcoFarmStoreFacilityAnchor": "__AutoEcoFarmStoreWulingCityFarm",
+            "__AutoEcoFarmOutputRetryAnchor": "__AutoEcoFarmOutputRetryWuling",
+            "__AutoEcoFarmOutputAnchor": "__AutoEcoFarmFarmOutputPresent"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -50,7 +52,7 @@
     },
     "__AutoEcoFarmStoreWulingCityFarm": {
         "desc": "武陵城自动农植机存仓",
-        "max_hit": 5,
+        "max_hit": 3,
         "recognition": "And",
         "all_of": [
             "__AutoEcoFarmFacilityPanel",
@@ -82,7 +84,9 @@
         "pre_delay": 0,
         "anchor": {
             "__AutoEcoFarmFindFacilityAnchor": "__AutoEcoFarmFindSisPaintingFarm",
-            "__AutoEcoFarmStoreFacilityAnchor": "__AutoEcoFarmStoreSisPaintingFarm"
+            "__AutoEcoFarmStoreFacilityAnchor": "__AutoEcoFarmStoreSisPaintingFarm",
+            "__AutoEcoFarmOutputRetryAnchor": "__AutoEcoFarmOutputRetrySisPainting",
+            "__AutoEcoFarmOutputAnchor": "__AutoEcoFarmFarmOutputPresent"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -163,7 +167,9 @@
         },
         "anchor": {
             "__AutoEcoFarmFindFacilityAnchor": "__AutoEcoFarmFindRanch",
-            "__AutoEcoFarmStoreFacilityAnchor": "__AutoEcoFarmStoreRanch"
+            "__AutoEcoFarmStoreFacilityAnchor": "__AutoEcoFarmStoreRanch",
+            "__AutoEcoFarmOutputRetryAnchor": "__AutoEcoFarmOutputRetryRanch",
+            "__AutoEcoFarmOutputAnchor": "__AutoEcoFarmRanchOutputPresent"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -234,8 +240,15 @@
             "__AutoEcoFarmRanchPanelReady"
         ]
     },
+    // 牧场产出是一批一批刷的：第一次存仓只带走当时已就绪的那批，要再等约 10 秒才会刷出下一批。
+    // 2026-11-08 04:31:51 那次牧场只存了 1 次就收尾（同一轮两个农植机各存了 5 次、出 3 个奖励页），
+    // 所以牧场改为和农植机同一条循环：存仓 → 奖励页 → 等 10 秒
+    // （__AutoEcoFarmRanchStoreCooldown）→ 回到面板再存一次，直到存仓不再出奖励页。
+    // max_hit 只作循环上限：第 5 次之后 max_hit reached 会让 __AutoEcoFarmCollectPanel 落到
+    // __AutoEcoFarmFinishFacility，正常收尾。
     "__AutoEcoFarmStoreRanch": {
-        "desc": "祀的画牧场存仓",
+        "desc": "祀的画牧场存仓，收完后等 10 秒再收下一批",
+        "max_hit": 3,
         "recognition": "And",
         "all_of": [
             "__AutoEcoFarmRanchPanel",
@@ -258,9 +271,118 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "__AutoEcoFarmFinishRewardConfirm",
-            "__AutoEcoFarmFinishFacility"
+            "__AutoEcoFarmRanchRewardConfirm",
+            "__AutoEcoFarmCollectPanel"
         ]
+    },
+    // 存仓奖励关闭后统一等 10 秒再回面板：作物与牧场都是约 10 秒才刷下一批。
+    // 牧场仍保留单独的 __AutoEcoFarmRanchRewardConfirm / __AutoEcoFarmRanchStoreCooldown，
+    // 只为 focus 文案区分「等待牧场产出」与「等待农植机采集」，冷却时长与公共分支一致。
+    "__AutoEcoFarmOutputRetryWuling": {
+        "desc": "武陵城农植机：没产物时等 5 秒再看一次（每个设施只有一次）",
+        "max_hit": 1,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CountDownAction",
+                "custom_action_param": {
+                    "duration": 5,
+                    "duration_type": 1
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmCollectPanelReady"
+        ]
+    },
+    "__AutoEcoFarmOutputRetrySisPainting": {
+        "desc": "祀的画农植机：没产物时等 5 秒再看一次（每个设施只有一次）",
+        "max_hit": 1,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CountDownAction",
+                "custom_action_param": {
+                    "duration": 5,
+                    "duration_type": 1
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmCollectPanelReady"
+        ]
+    },
+    "__AutoEcoFarmOutputRetryRanch": {
+        "desc": "祀的画牧场：没产物时等 5 秒再看一次（每个设施只有一次）",
+        "max_hit": 1,
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CountDownAction",
+                "custom_action_param": {
+                    "duration": 5,
+                    "duration_type": 1
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmCollectPanelReady"
+        ]
+    },
+    "__AutoEcoFarmRanchRewardConfirm": {
+        "desc": "通过产物过滤奖励子任务处理牧场奖励页",
+        "recognition": "And",
+        "all_of": [
+            "SceneNoticeRewardsConfirm"
+        ],
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "__AutoEcoFarmNoticeRewardsConfirm"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmRanchStoreCooldown"
+        ]
+    },
+    "__AutoEcoFarmRanchStoreCooldown": {
+        "desc": "牧场存仓奖励关闭后等待 10 秒",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "CountDownAction",
+                "custom_action_param": {
+                    "duration": 10,
+                    "duration_type": 1
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmCollectPanelReady"
+        ],
+        "focus": {
+            "Node.Action.Starting": "$task.AutoEcoFarm.focus.ranch_store_cooldown"
+        }
     },
     "__AutoEcoFarmRanchPanelReady": {
         "desc": "确认牧场面板已打开并等待画面稳定",
@@ -281,7 +403,60 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "__AutoEcoFarmStoreRanch"
+            "__AutoEcoFarmCollectPanel"
+        ]
+    },
+    // 农牧奖励页有两类内容：牧场页出产物（优质鳞肉/鳞肉/优质禽蛋/禽蛋/优质兽奶/兽奶/优质肉块/肉块），
+    // 农田页出作物（多味菇/青菜/白瓜/球豆/脆蔗/茄果/平薯/平薯叶/球豆壳…），作物在识别目录里全部是
+    // Normal:Plant，产物是 Normal:Product，两者互不重叠，所以本节点同时给这两个过滤器（204 个模板）。
+    // 只给 Normal:Product（153 个模板）时，作物奖励页 11 格全部认不到，cpp 端穷举到
+    // 15.9s / 16.1s / 4.5s，hit_count=0（2026-11-08 04:30:24 / 04:30:50 / 04:31:15），作物一件没记；
+    // 同日 04:31:52 的牧场页 2.6s 命中 8 件。
+    // 公共节点 SceneNoticeRewardsConfirm 的 AddItemData 不带过滤，按 Rewards 默认过滤器
+    // （Isolate:* / ValuableDepot:*）在全部 353 个模板里穷举，既认不到产物也认不到作物，
+    // 又慢：2026-11-06 06:23:58.7→06:24:34.9 耗时 36s、8 个格子全部 below-subpixel-threshold；
+    // 2026-11-08 02:00:11.4→02:00:47.5 又耗 36s（hit_count=0、item_filters=[]）。
+    // 记账与关闭仍走公共点击节点；农场内所有奖励页子任务都必须走本节点，不要再直接 SubTask 公共节点。
+    "__AutoEcoFarmNoticeRewardsConfirm": {
+        "desc": "农牧奖励界面：按产物类别识别并记账，再交给公共节点关闭面板",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InNoticeRewards",
+                    "CloseRewardsButton"
+                ],
+                "box_index": 1
+            }
+        },
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                528,
+                299,
+                222,
+                131
+            ],
+            "threshold": 0.97,
+            "timeout": 1500
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AddItemData",
+                "custom_action_param": {
+                    "item_filters": [
+                        "Normal:Product",
+                        "Normal:Plant"
+                    ]
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "SceneNoticeRewardsConfirmClick"
         ]
     },
     "__AutoEcoFarmFinishRewardConfirm": {
@@ -297,7 +472,7 @@
                 "custom_action": "SubTask",
                 "custom_action_param": {
                     "sub": [
-                        "SceneNoticeRewardsConfirm"
+                        "__AutoEcoFarmNoticeRewardsConfirm"
                     ]
                 }
             }
@@ -458,6 +633,25 @@
         "post_delay": 0,
         "rate_limit": 0
     },
+    // 面板确认分两种：第一次进面板要等右侧稳定（网格还在渲染），
+    // 冷却 10 s 或宽限 5 s 之后再进来，画面本来就静止，再等一遍纯属浪费。
+    // 拆开之后每个设施只等一次：空设施原来等 2 次、有产物的要等 3~4 次。
+    "__AutoEcoFarmCollectPanelReady": {
+        "desc": "面板确认（不再等稳定：冷却或宽限之后本来就静止）",
+        "recognition": "And",
+        "all_of": [
+            "__AutoEcoFarmFacilityPanel"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmRewardConfirm",
+            "[Anchor]__AutoEcoFarmOutputAnchor",
+            "[Anchor]__AutoEcoFarmOutputRetryAnchor",
+            "__AutoEcoFarmFinishFacility"
+        ]
+    },
     "__AutoEcoFarmCollectPanel": {
         "desc": "确认装置面板稳定后继续尝试存仓",
         "recognition": "And",
@@ -466,7 +660,7 @@
         ],
         "pre_delay": 0,
         "post_wait_freezes": {
-            "time": 200,
+            "time": 2000,
             "target": [
                 940,
                 45,
@@ -479,12 +673,94 @@
         "rate_limit": 0,
         "next": [
             "__AutoEcoFarmRewardConfirm",
+            "[Anchor]__AutoEcoFarmOutputAnchor",
+            "[Anchor]__AutoEcoFarmOutputRetryAnchor",
+            "__AutoEcoFarmFinishFacility"
+        ]
+    },
+    // 存仓前先判「左上角第一格有没有产物」。
+    //
+    // 判据用饱和度（HSV 的 S）而不是亮度：两种面板的产物画法不同 ——
+    // 牧场是白卡片（中位亮度 205），农植机是暗底小条带 + 彩图标 + 数字
+    // （中位亮度只有 37）。按亮度判，农植机有 4 格产物时第一格只有 51 个亮像素，
+    // 达不到阈值，被误判成「没有产物」；按饱和度判则两者都过。
+    // 只看第一格：产物从左往右排，可能只有一个，第一格有货就代表有产物。
+    // 2026-11-20 12:19 稳定帧实测（面板完全显示、按钮为白）：
+    //   农植机第一格 有产物 1032、空 0；牧场第一格 有产物 2074、空 0；阈值 300。
+    // 完整循环（每个设施独立）：
+    //   进面板 → 等右侧稳定 2 s → 判第一格
+    //     有产物 → 存仓 → 奖励页 → 等 10 s → 回到「判第一格」
+    //     没产物 → 等 5 s（每个设施只有一次）→ 再判；仍没有 → 关面板结束
+    // 5 秒宽限用 max_hit 1 的 CountDownAction 实现：用过一次后该节点在 next 里
+    // 被跳过，于是第二次「没有产物」直接落到 FinishFacility。
+    "__AutoEcoFarmFarmOutputPresent": {
+        "desc": "农植机仓储左上角第一格有产物",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    877,
+                    334,
+                    53,
+                    54
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    70,
+                    60
+                ],
+                "upper": [
+                    180,
+                    255,
+                    255
+                ],
+                "count": 200
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[Anchor]__AutoEcoFarmStoreFacilityAnchor",
+            "__AutoEcoFarmFinishFacility"
+        ]
+    },
+    "__AutoEcoFarmRanchOutputPresent": {
+        "desc": "牧场「当前已产出」左上角第一格有产物",
+        "recognition": {
+            "type": "ColorMatch",
+            "param": {
+                "roi": [
+                    872,
+                    213,
+                    80,
+                    82
+                ],
+                "method": 40,
+                "lower": [
+                    0,
+                    70,
+                    60
+                ],
+                "upper": [
+                    180,
+                    255,
+                    255
+                ],
+                "count": 200
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "[Anchor]__AutoEcoFarmStoreFacilityAnchor",
             "__AutoEcoFarmFinishFacility"
         ]
     },
     "__AutoEcoFarmRewardConfirm": {
-        "desc": "通过公共奖励子任务处理奖励页，完成后检查同一装置的新产出",
+        "desc": "通过产物过滤奖励子任务处理奖励页，完成后检查同一装置的新产出",
         "recognition": "And",
         "all_of": [
             "SceneNoticeRewardsConfirm"
@@ -496,7 +772,7 @@
                 "custom_action": "SubTask",
                 "custom_action_param": {
                     "sub": [
-                        "SceneNoticeRewardsConfirm"
+                        "__AutoEcoFarmNoticeRewardsConfirm"
                     ]
                 }
             }
@@ -508,14 +784,14 @@
         ]
     },
     "__AutoEcoFarmStoreCooldown": {
-        "desc": "存仓奖励关闭后等待 5 秒",
+        "desc": "存仓奖励关闭后等待 10 秒",
         "pre_delay": 0,
         "action": {
             "type": "Custom",
             "param": {
                 "custom_action": "CountDownAction",
                 "custom_action_param": {
-                    "duration": 5,
+                    "duration": 10,
                     "duration_type": 1
                 }
             }
@@ -524,12 +800,15 @@
         "rate_limit": 0,
         "next": [
             "__AutoEcoFarmRewardConfirm",
-            "__AutoEcoFarmCollectPanel"
+            "__AutoEcoFarmCollectPanelReady"
         ],
         "focus": {
             "Node.Action.Starting": "$task.AutoEcoFarm.focus.store_cooldown"
         }
     },
+    // 关面板用 RepeatUntilFoundAction 重试：2026-11-20 12:41 武陵城空设施走了这条路，
+    // 那一次点击被吞（点完 20 s 面板还在，错误截图证实），导致 FacilityClosed 超时、
+    // 整个 finish 失败。重试的判定是「回到地图」或「奖励页弹出来」，两者任一命中就停。
     "__AutoEcoFarmFinishFacility": {
         "desc": "关闭当前装置面板",
         "recognition": "And",
@@ -541,7 +820,19 @@
         "box_index": 2,
         "pre_delay": 0,
         "action": {
-            "type": "Click"
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "__AutoEcoFarmFacilityClosed",
+                        "SceneNoticeRewardsConfirm"
+                    ],
+                    "repeat_count": 3,
+                    "interval_ms": 3000
+                }
+            }
         },
         "post_wait_freezes": {
             "time": 200,
@@ -566,12 +857,13 @@
         "rate_limit": 0,
         "next": [
             "__AutoEcoFarmRecoverRewardPage",
+            "__AutoEcoFarmRecoverFilterClose",
             "__AutoEcoFarmRecoverClosePanel",
             "__AutoEcoFarmFacilityClosed"
         ]
     },
     "__AutoEcoFarmRecoverRewardPage": {
-        "desc": "收掉残留的奖励页",
+        "desc": "收掉残留的奖励页（走产物过滤子任务，避免公共节点的全量穷举）",
         "recognition": "And",
         "all_of": [
             "SceneNoticeRewardsConfirm"
@@ -583,10 +875,65 @@
                 "custom_action": "SubTask",
                 "custom_action_param": {
                     "sub": [
-                        "SceneNoticeRewardsConfirm"
+                        "__AutoEcoFarmNoticeRewardsConfirm"
                     ]
                 }
             }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "__AutoEcoFarmRecoverFilterClose",
+            "__AutoEcoFarmRecoverClosePanel",
+            "__AutoEcoFarmFacilityClosed"
+        ]
+    },
+    // 标记显示管理面板属于地图 UI：展开时遮挡 InMapAny 依赖的左上角提示框
+    // （roi [0,0,220,100]），__AutoEcoFarmFacilityClosed 永远不成立。
+    // 筛选流程失败时面板通常仍在展开状态，缺此分支 recovery 只会空转到超时。
+    "__AutoEcoFarmRecoverFilterClose": {
+        "desc": "收起残留的标记显示管理面板，未收起则补点",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__AutoEcoFarmFilterClose"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "action_param": {
+                        // 与 __AutoEcoFarmFilterClose 相同：点面板标题右侧的空白处收起
+                        "target_offset": [
+                            500,
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "wait_nodes": [
+                        "InMapAny"
+                    ],
+                    "repeat_count": 3,
+                    "interval_ms": 3000
+                }
+            }
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                365,
+                690
+            ]
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -619,6 +966,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "__AutoEcoFarmRecoverFilterClose",
             "__AutoEcoFarmFacilityClosed"
         ]
     },
