@@ -91,6 +91,7 @@
                 "PullCountCalculatorAction",
                 "PuzzleAction",
                 "RealTimeTaskAction",
+                "RegionMapCaptureAction",
                 "RepeatUntilFoundAction",
                 "RepeatUntilNotFoundAction",
                 "RetryTaskAction",
@@ -754,6 +755,25 @@
                         },
                         "required": ["durationSec"],
                         "additionalProperties": false
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "custom_action": {
+                        "const": "RegionMapCaptureAction"
+                    }
+                },
+                "required": [
+                    "custom_action"
+                ]
+            },
+            "then": {
+                "properties": {
+                    "custom_action_param": {
+                        "$ref": "./components/region_map_capture.schema.json#/$defs/RegionMapCaptureParam"
                     }
                 }
             }

@@ -2915,6 +2915,8 @@
     "task.RealTimeTask.label": "🤖实时开荒辅助",
     "task.ReceiveProdManual.description": "领取所有简制手册奖励",
     "task.ReceiveProdManual.label": "📒简制手册领取",
+    "task.RegionMapCapture.description": "把试验园区的大地图逐屏截图并拼成一张，供离线读出滑索连线。**运行前需在试验园区、地图只显示滑索。**",
+    "task.RegionMapCapture.label": "📷导出地区地图截图",
     "task.ResourceRecycleStation.description": "自动收取武陵和四号谷地的资源回收站物资",
     "task.ResourceRecycleStation.focus.Empty": "该地区暂无可收取资源",
     "task.ResourceRecycleStation.focus.Found": "发现资源回收站",

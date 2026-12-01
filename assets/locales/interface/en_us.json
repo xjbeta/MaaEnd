@@ -2915,6 +2915,8 @@
     "task.RealTimeTask.label": "🤖 Real-time Assist",
     "task.ReceiveProdManual.description": "Claim all simple crafting manual rewards.",
     "task.ReceiveProdManual.label": "📒 Claim Simple Crafting Manual Rewards",
+    "task.RegionMapCapture.description": "Capture the Test Area world map screen by screen and stitch it into one image, for reading zipline links offline. **Run it in the Test Area with only ziplines shown on the map.**",
+    "task.RegionMapCapture.label": "📷 Export Region Map Screenshots",
     "task.ResourceRecycleStation.description": "Automatically collect resources from Resource Recycle Stations in Wuling and Valley IV",
     "task.ResourceRecycleStation.focus.Empty": "No collectible resources in this region",
     "task.ResourceRecycleStation.focus.Found": "Resource recycle station found",

@@ -253,6 +253,7 @@
         "tasks/SwitchTeam.json",
         "tasks/PuzzleSolver.json",
         "tasks/ZiplineImport.json",
+        "tasks/RegionMapCapture.json",
         "tasks/AutoMission.json",
         "tasks/SharedZiplineDelete.json",
         "tasks/AeroSalvage.json",

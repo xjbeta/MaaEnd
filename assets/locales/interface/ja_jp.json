@@ -2915,6 +2915,8 @@
     "task.RealTimeTask.label": "🤖 リアルタイム支援",
     "task.ReceiveProdManual.description": "すべての簡易製作手帳報酬を受け取ります。",
     "task.ReceiveProdManual.label": "📒 簡易製作手帳報酬受取",
+    "task.RegionMapCapture.description": "試験区画のワールドマップを画面ごとに撮影して 1 枚に結合します。**実行前に試験区画で、マップはジップラインのみ表示にしてください。**",
+    "task.RegionMapCapture.label": "📷 地域マップのスクリーンショット出力",
     "task.ResourceRecycleStation.description": "武陵と四号谷地の資源回収ステーションから自動的に収集します",
     "task.ResourceRecycleStation.focus.Empty": "この地域に収集可能な資源はありません",
     "task.ResourceRecycleStation.focus.Found": "資源回収ステーションを発見",
