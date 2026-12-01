@@ -1,0 +1,369 @@
+{
+    "RegionMapCaptureMain": {
+        "desc": "把试验园区大地图逐屏截图，供离线读出滑索连线",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureTeleport"
+        ]
+    },
+    "RegionMapCaptureTeleport": {
+        "desc": "传送到试验园区，确保人不在别的区域",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea"
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureEnterMap"
+        ]
+    },
+    "RegionMapCaptureEnterMap": {
+        "desc": "进入试验园区地图界面",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureMapReady",
+            "[JumpBack]SceneEnterMapWulingTestArea"
+        ]
+    },
+    "RegionMapCaptureMapReady": {
+        "desc": "确认试验园区地图已打开，切到主图层后开始筛选",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingTestArea"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "RegionMapCaptureFilterStart"
+        ]
+    },
+    // 筛选流程复用 AutoEcoFarm/MapFilter.json 的滑动 + ListCompleteRecognition 到底判定，
+    // 但策略更简单：滑索在「设备」组，而「设备」就是最后一组，所以直接滚到底再点，
+    // 不必边滑边找。到底判定只用来决定「还要不要继续滑」。
+    "RegionMapCaptureFilterStart": {
+        "desc": "展开地图筛选，清空后仅勾选滑索；先把列表到底判定的状态复位",
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "PipelineOverride",
+                "custom_action_param": {
+                    "patch": {
+                        "RegionMapCaptureFilterAtBottom": {
+                            "attach": {
+                                "ready": false
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureFilterClearAll",
+            "RegionMapCaptureFilterOpen"
+        ]
+    },
+    "RegionMapCaptureFilterOpen": {
+        "desc": "打开收起的标记显示管理面板",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    600,
+                    380,
+                    120
+                ],
+                "expected": [
+                    "标记显示管理",
+                    "標記顯示管理",
+                    "(?i)Marker\\s*Tags",
+                    "フィルタ",
+                    "표식 관리"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureFilterClearAll"
+        ]
+    },
+    "RegionMapCaptureFilterClearAll": {
+        "desc": "清空选中标记显示",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    580,
+                    380,
+                    140
+                ],
+                "expected": [
+                    "清空选中",
+                    "清除選取",
+                    "(?i)Clear\\s*All",
+                    "一括解除",
+                    "クリア選択",
+                    "Clear Selection",
+                    "선택 초기화"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                0,
+                0,
+                365,
+                690
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureFilterScan"
+        ]
+    },
+    "RegionMapCaptureFilterScan": {
+        "desc": "滚到底之前继续滑动；到底后去找滑索行",
+        "recognition": "And",
+        "all_of": [
+            "RegionMapCaptureFilterClearAll"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureFilterAtBottom",
+            "RegionMapCaptureFilterScrollDown"
+        ]
+    },
+    "RegionMapCaptureFilterAtBottom": {
+        "desc": "列表已到底：本节点命中表示滑动后画面无变化，可以开始找滑索",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ListCompleteRecognition",
+                "custom_recognition_param": {
+                    "threshold": 0.9
+                },
+                "roi": [
+                    20,
+                    65,
+                    420,
+                    570
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureFilterSelectZipline"
+        ],
+        "attach": {
+            "ready": false
+        }
+    },
+    "RegionMapCaptureFilterScrollDown": {
+        "desc": "在左侧筛选列表内向上滑动，直到滚到底",
+        "recognition": "And",
+        "all_of": [
+            "RegionMapCaptureFilterClearAll"
+        ],
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    190,
+                    580
+                ],
+                "end": [
+                    190,
+                    150
+                ],
+                "duration": 350
+            }
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                20,
+                65,
+                420,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureFilterScan"
+        ]
+    },
+    // 滑索在「设备」组右列：行边框 x 242..430，复选框圆心约 (403,362)。
+    // OCR 命中框含图标时中心约 x=282，偏移 120 正好落在复选框上；
+    // 只命中文字时中心约 x=291，偏移后 x=411 仍在圆环内。
+    "RegionMapCaptureFilterSelectZipline": {
+        "desc": "识别「滑索」并点击右侧复选框",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    20,
+                    65,
+                    420,
+                    570
+                ],
+                "expected": [
+                    "滑索",
+                    "(?i)Zipline",
+                    "ジップライン",
+                    "집라인"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    120,
+                    0,
+                    0,
+                    0
+                ]
+            }
+        },
+        "post_wait_freezes": {
+            "time": 100,
+            "target": [
+                20,
+                65,
+                420,
+                570
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureFilterClose"
+        ]
+    },
+    // 面板外侧的空白点偶尔会被吞掉，复用传送锚点的做法：点击后轮询 InMapAny，未收起就补点。
+    "RegionMapCaptureFilterClose": {
+        "desc": "识别筛选面板标题后点击外侧收起面板，未收起则补点",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    380,
+                    120
+                ],
+                "expected": [
+                    "标记显示管理",
+                    "標記顯示管理",
+                    "(?i)Marker\\s*Tags",
+                    "フィルタ",
+                    "표식 관리"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "action_param": {
+                        "target_offset": [
+                            500,
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "wait_nodes": [
+                        "InMapAny"
+                    ],
+                    "repeat_count": 3,
+                    "interval_ms": 3000
+                }
+            }
+        },
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                365,
+                690
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureFilterClosed"
+        ]
+    },
+    "RegionMapCaptureFilterClosed": {
+        "desc": "确认筛选面板已收起后缩到最小",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "RegionMapCaptureZoomOut"
+        ]
+    },
+    "RegionMapCaptureZoomOut": {
+        "desc": "缩到最小：减号还能点就继续缩，点不动了就开始扫描",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[JumpBack]SceneMapZoomOut",
+            "RegionMapCaptureRun"
+        ]
+    },
+    "RegionMapCaptureRun": {
+        "desc": "逐屏截图并落盘，拼接交给 PC",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "RegionMapCaptureAction",
+        "custom_action_param": {
+            "output_dir": "debug/regionmap"
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    }
+}
