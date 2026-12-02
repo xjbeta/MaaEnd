@@ -26,6 +26,7 @@
 #include "../sensing/maa_task.h"
 #include "../sensing/position_provider.h"
 #include "../state_machine/navigation_state_machine.h"
+#include "zipline_leg_planner.h"
 #include "zipline_ride_machine.h"
 
 namespace mapnavigator
@@ -304,6 +305,10 @@ Result restart_after_dropped_chain(Navigator* nav, const char* reason)
     // 预设链失败: 本次导航不再重试它, 改由上游自己规划滑索。
     // 链路是「预设链 → 上游瞄准发射 → 走路」, 这里负责从第一级落到第二级。
     nav->runtime_state.preset_chain_abandoned = true;
+    // 交给链模块记一次失败。只有预设链会填 ran, 上游自动规划的不计。
+    if (nav->zipline_outcome != nullptr && nav->zipline_outcome->chain.ran) {
+        nav->zipline_outcome->chain.abandoned = true;
+    }
     LogWarn << "Action: preset zipline chain abandoned for this run; falling back to upstream zipline planning." << VAR(reason);
     nav->runtime_state.zipline_approach = {};
     ResetOnWaypointAdvance(&nav->runtime_state);
@@ -527,6 +532,11 @@ Result StartZiplineHop(Navigator* nav, const Waypoint& waypoint, double actual_d
     const auto hop_started_at = std::chrono::steady_clock::now();
     if (!ZiplineHopResumable(*ride, *waypoint.zipline_hop)) {
         CloseOpenHop(ride, hop_started_at);
+    }
+    // 预设链的航点自带 chain_tail; 上游自动规划的不带。只有前者要记链健康状态。
+    ride->chain_report = (waypoint.zipline_hop->chain_tail && nav->zipline_outcome != nullptr) ? &nav->zipline_outcome->chain : nullptr;
+    if (ride->chain_report != nullptr) {
+        ride->chain_report->ran = true;
     }
     BeginZiplineHop(ride, *waypoint.zipline_hop, hop_started_at);
     LogInfo << "Action: ZIPLINE hop started." << VAR(waypoint.zipline_hop->landing.x) << VAR(waypoint.zipline_hop->landing.y)

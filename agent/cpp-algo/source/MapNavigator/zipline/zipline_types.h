@@ -162,6 +162,20 @@ struct HopCompleted
     bool reached_chain_tail = false;
 };
 
+// 一趟导航里预设链的最终结果。只有 ZiplineChainAction 读它, 用来记链的长期健康状态;
+// 上游自动规划的滑索不填, 保持原样。
+struct ZiplineChainReport
+{
+    // 这条路线确实走了预设链(至少发出过一跳)
+    bool ran = false;
+    // 落点就是预设链尾, 按用户判据这算成功
+    bool reached_tail = false;
+    // 滑出去了, 但落在链上别的塔, 不是预设链尾(分叉 / 塔数据过时 / 被共享索接走)
+    bool off_target = false;
+    // 整条链放弃, 已降级到上游瞄准发射
+    bool abandoned = false;
+};
+
 struct ChainAbandoned
 {
     const char* reason = "";

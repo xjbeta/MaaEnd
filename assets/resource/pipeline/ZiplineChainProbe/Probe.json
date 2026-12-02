@@ -1,7 +1,11 @@
 {
-    // 滑索链终点验证。只跑链、确认终点能认出来, 不接单、不取货、不交货。
+    // 滑索链终点验证。只跑链、确认能滑到链尾, 不接单、不取货、不交货。
     // 游戏内送货次数用完时靠它收数据: 传送回试验园区(锚点就在快递站旁), 跑链, 再传送。
     // 单轮失败不中断后续轮次, 六轮都跑完才好统计。
+    //
+    // 路线不再各写一份: 直接复用 AutoDelivery 的 WithZipline 路线节点, 与送货任务
+    // 走完全相同的 path、同样的链数据、同一份健康状态。stop_at_tail 让它在链尾收工,
+    // 身上没有送货委托时也不会因为终点交互不存在而误判失败。
     "ZiplineChainProbeMain": {
         "desc": "滑索链终点验证入口: 两条线各 3 次",
         "pre_delay": 0,
@@ -130,122 +134,42 @@
             "ZiplineChainProbeDone"
         ]
     },
-    // 阿禾线: 4 根塔, 3 跳。路线与 AutoDelivery 的同名节点完全一致。
+    // 阿禾线: 复用送货任务的目的地路线节点, 只把终点判据改成「到链尾即成功」。
     "ZiplineChainProbeRunAhHe": {
-        "desc": "跑阿禾线并确认终点",
+        "desc": "跑阿禾线并确认滑到链尾",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "ZiplineChainAction",
         "custom_action_param": {
             "map_id": "map02",
-            "path": [
-                {
-                    "action": "ZONE",
-                    "zone_id": "Wuling_Base"
-                },
-                {
-                    "action": "NAVMESH",
-                    "target": [
-                        1348.24,
-                        1744.17
-                    ],
-                    "required": true
-                },
-                {
-                    "action": "NAVMESH",
-                    "target": [
-                        1465.873,
-                        1533.922
-                    ],
-                    "target_deck_y": 259.142,
-                    "required": true
-                },
-                {
-                    "action": "INTERACT",
-                    "target": [
-                        1465.873,
-                        1533.922
-                    ],
-                    "required": true,
-                    "interact_text": [
-                        "阿禾",
-                        "(?i)Ah\\s*He",
-                        "フウ",
-                        "수이"
-                    ],
-                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
-                    "interact_rec": true
-                }
-            ],
-            "zip": true,
-            // 六轮验证时留少量现场截图到 debug/record/zipline/, 平时任务不开
-            "debug_capture": true,
-            "heading_source": "camera"
+            "route_node": "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00503WithZipline",
+            "stop_at_tail": true,
+            // 验证时留少量现场截图到 debug/record/zipline/, 送货任务不开
+            "debug_capture": true
         },
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Action.Succeeded": "阿禾线到达终点",
+            "Node.Action.Succeeded": "阿禾线滑到链尾",
             "Node.Action.Failed": "阿禾线失败"
         }
     },
-    // 赵昭线: 5 根塔, 4 跳
+    // 赵昭线: 同上
     "ZiplineChainProbeRunZhaoZhao": {
-        "desc": "跑赵昭线并确认终点",
+        "desc": "跑赵昭线并确认滑到链尾",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "ZiplineChainAction",
         "custom_action_param": {
             "map_id": "map02",
-            "path": [
-                {
-                    "action": "ZONE",
-                    "zone_id": "Wuling_Base"
-                },
-                {
-                    "action": "NAVMESH",
-                    "target": [
-                        1348.24,
-                        1744.17
-                    ],
-                    "required": true
-                },
-                {
-                    "action": "NAVMESH",
-                    "target": [
-                        1479.764,
-                        1633.923
-                    ],
-                    "target_deck_y": 253.642,
-                    "required": true
-                },
-                {
-                    "action": "INTERACT",
-                    "target": [
-                        1479.764,
-                        1633.923
-                    ],
-                    "required": true,
-                    "interact_text": [
-                        "赵昭",
-                        "趙昭",
-                        "(?i)Zhao\\s*Zhao",
-                        "ジャオ・ジャオ",
-                        "조조"
-                    ],
-                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
-                    "interact_rec": true
-                }
-            ],
-            "zip": true,
-            // 六轮验证时留少量现场截图到 debug/record/zipline/, 平时任务不开
-            "debug_capture": true,
-            "heading_source": "camera"
+            "route_node": "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00501WithZipline",
+            "stop_at_tail": true,
+            "debug_capture": true
         },
         "post_delay": 0,
         "rate_limit": 0,
         "focus": {
-            "Node.Action.Succeeded": "赵昭线到达终点",
+            "Node.Action.Succeeded": "赵昭线滑到链尾",
             "Node.Action.Failed": "赵昭线失败"
         }
     },

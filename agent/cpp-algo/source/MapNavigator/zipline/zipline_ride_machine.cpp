@@ -378,6 +378,12 @@ StageResult on_at_target(ZiplineRide* ride, ZiplineIo* io, std::chrono::steady_c
 {
     if (!ride->returning) {
         commit_record(ride, HopOutcome::Completed, now);
+        // 逐跳滑到链尾: 这一跳的落点就是链尾, 同样算这条链跑通了
+        const bool landed_on_tail = ride->plan.chain_tail && SameTower(ride->plan.landing, *ride->plan.chain_tail);
+        if (landed_on_tail && ride->chain_report != nullptr) {
+            ride->chain_report->reached_tail = true;
+            LogInfo << "zipline/classified/chain_tail_hop" << VAR(ride->plan.landing.x) << VAR(ride->plan.landing.y);
+        }
         const HopCompleted done { .at = *ride->last_fix, .still_on_tower = ride->plan.chain_continues };
         if (ride->plan.chain_continues) {
             return park_and_handoff(
@@ -422,6 +428,11 @@ StageResult
             ride->record.wrong_rope_bearings_deg.push_back(bearing_deg(ride->plan.mount, reached));
             LogInfo << "zipline/aim/park_on_wrong_tower" << VAR(reached.x) << VAR(reached.y)
                     << VAR_AS(hop_retry_count_, ride->hop_retry_count);
+            // 预设链: 滑出去了但没落在预设目标上, 记一次落点偏差。
+            // 这是「链本身可能有问题」的证据, 攒够次数就停用等人工修正。
+            if (ride->plan.chain_tail && ride->chain_report != nullptr) {
+                ride->chain_report->off_target = true;
+            }
             commit_record(ride, outcome, now);
             return park_for_replan(ride, reached, now);
         }
@@ -538,6 +549,10 @@ StageResult classify(ZiplineRide* ride, ZiplineIo* io, std::chrono::steady_clock
     if (at_chain_tail && landing != LandingClass::AtTarget && landing != LandingClass::Unknown && ride->last_fix) {
         LogInfo << "zipline/classified/chain_tail" << VAR(reached.x) << VAR(reached.y)
                 << VAR_AS(StageElapsedMs(now), stage_elapsed_ms(*ride, now));
+        // 落到预设链尾: 按用户判据这就是成功, 链模块据此记为长期有效
+        if (ride->chain_report != nullptr) {
+            ride->chain_report->reached_tail = true;
+        }
         commit_record(ride, HopOutcome::Completed, now);
         const HopCompleted done { .at = *ride->last_fix, .still_on_tower = false, .reached_chain_tail = true };
         if (ride->plan.exit_aim) {
@@ -1109,6 +1124,8 @@ void ResetZiplineNavigation(ZiplineRide* ride)
 {
     ResetZiplineHop(ride);
     ride->ledger.clear();
+    // 结果指针由每次 StartZiplineHop 重新注入, 这里只保证不会指向已失效的对象
+    ride->chain_report = nullptr;
 }
 
 bool ZiplineHopResumable(const ZiplineRide& ride, const ZiplineHopPlan& plan)

@@ -123,6 +123,10 @@ struct ZiplineRide
     // 调试截图配额, 每跳重置。按钮一闪一灭会反复触发, 不设上限会把图堆成山。
     int debug_hit_captures = 0;
 
+    // 预设链的执行结果, 由 StartZiplineHop 从 Navigator 注入。为空表示这一跳不是
+    // 我们铺的链(上游自动规划), 任何链状态都不记。
+    ZiplineChainReport* chain_report = nullptr;
+
     YawAim aim;
     std::optional<int32_t> aim_budget_ms;
 
