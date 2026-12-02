@@ -260,6 +260,14 @@ constexpr double kLifterDeckBandWu = 6.0;
 constexpr double kZiplineLandingHintRadiusWu = 24.0;
 constexpr int32_t kZiplineRideRetryIntervalMs = 150;
 constexpr int32_t kZiplineRideTimeoutMs = 30000;
+// 识别「直接前往下一连接点」的节拍。用定位那一帧已经缓存的画面, 不再额外发截图。
+// 数白像素是毫秒级, 300ms 一次足够密集: 按钮出现到到站约 2 秒, 能抓住 5~6 次机会。
+constexpr int32_t kZiplineNextHopProbeMs = 300;
+// 按钮停留期间不重复点
+constexpr int32_t kZiplineNextHopClickGapMs = 700;
+// 调试截图配额: 每跳最多留几张「按钮命中」的图。滑行中按钮会一闪一灭,
+// 不设上限一次导航能刷出上百张, 而看两三张就够判断识别对不对。
+constexpr int32_t kZiplineDebugHitCaptures = 2;
 // 起滑后连续这么多帧定位不到算已滑出, 滑行中小地图整个隐藏
 constexpr int32_t kZiplineRideLostFixes = 3;
 // 起滑后等这么久再开始量位移
@@ -385,6 +393,8 @@ constexpr std::array<const char*, 6> kLifterFloorNameNodes = {
     "MapNavigatorLifterFloorGText", "MapNavigatorLifterFloor1Text",  "MapNavigatorLifterFloor2Text",
     "MapNavigatorLifterFloor3Text", "MapNavigatorLifterFloorB1Text", "MapNavigatorLifterFloorB2Text",
 };
+// 滑行中右下角的「直接前往下一连接点」提示
+constexpr const char* kZiplineNextHopNode = "MapNavigatorZiplineNextHop";
 constexpr int32_t kPromptPostSleepMs = 80;
 
 constexpr int32_t kPipelineRoiBaseWidth = 1280;

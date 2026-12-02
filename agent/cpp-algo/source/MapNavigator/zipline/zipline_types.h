@@ -48,6 +48,14 @@ struct ZiplineHopPlan
     // 第一个就是航点本身的落脚点, 只有链首那一跳有
     std::vector<ZiplineMountSpot> mount_spots;
     bool chain_continues = false;
+    // 这一跳所属链上「落点之后的塔」, 从近到远, **不含链尾**。连跳可能越过本跳落点
+    // 直接停在其中一根, 认出它就知道连跳成功、人站在哪, 可以从那里接着滑。
+    // 链尾不放进这里: 落在链尾说明滑索到头了, 该走下索交货, 而不是当成中间塔交给导航。
+    std::vector<ZiplineNodeRef> chain_remaining;
+    // 这一跳所属链的最后一根塔。滑行途中点了「直接前往下一连接点」时人会越过中间塔
+    // 直接连到更后面, 认出落在链尾就说明滑索到头了, 直接下索交货, 不再重试。
+    // 只有本 fork 的链模块会填它; 上游自己规划的多段滑索留空, 保持原有行为。
+    std::optional<ZiplineNodeRef> chain_tail;
     // 只有链尾那一跳有值
     std::optional<ZiplineMountSpot> exit_aim;
 };
@@ -150,6 +158,22 @@ struct HopCompleted
 {
     NaviPosition at;
     bool still_on_tower = false;
+    // 连跳直接到了链尾: 剩下的滑索航点都不必再走, 由 finish_hop 一次消费掉
+    bool reached_chain_tail = false;
+};
+
+// 一趟导航里预设链的最终结果。只有 ZiplineChainAction 读它, 用来记链的长期健康状态;
+// 上游自动规划的滑索不填, 保持原样。
+struct ZiplineChainReport
+{
+    // 这条路线确实走了预设链(至少发出过一跳)
+    bool ran = false;
+    // 落点就是预设链尾, 按用户判据这算成功
+    bool reached_tail = false;
+    // 滑出去了, 但落在链上别的塔, 不是预设链尾(分叉 / 塔数据过时 / 被共享索接走)
+    bool off_target = false;
+    // 整条链放弃, 已降级到上游瞄准发射
+    bool abandoned = false;
 };
 
 struct ChainAbandoned

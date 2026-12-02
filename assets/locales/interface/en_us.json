@@ -3115,6 +3115,8 @@
     "task.YuanyuanManor.option.MaxRounds.label": "Set maximum business runs",
     "task.YuanyuanManor.option.MaxRounds.pattern_msg": "Enter an integer from 0 to 20; 0 skips the business stage.",
     "task.YuanyuanManor.option.UseDailyRefresh.label": "Use daily refreshes",
+    "task.ZiplineChainProbe.description": "Runs the preset zipline chains only, to confirm each one reaches its endpoint. No job pickup, no cargo, no delivery. Three runs per line, for collecting data once the in-game delivery quota is used up.",
+    "task.ZiplineChainProbe.label": "🧪 Zipline Chain Endpoint Check",
     "task.ZiplineImport.description": "Sign in on the official map and import zipline coordinates for the current account, for navigation.\n**Import once, it stays valid. Re-run only on first use, or when this account's ziplines change.**",
     "task.ZiplineImport.label": "🚡 Import / Update Zipline Coordinates",
     "weapon.wpn_claym_0003": "★4 Industry 0.1",

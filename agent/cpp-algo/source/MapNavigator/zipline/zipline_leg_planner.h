@@ -24,6 +24,8 @@ struct ZiplineOutcome
     bool no_data = false;       // 没导入坐标, 或本区一根通电的架子都没有
     bool not_chosen = false;
     bool outdated_data = false; // 读到的坐标导入早于中心坐标口径变更, 照常使用
+    // 预设链的执行结果, 只有 ZiplineChainAction 会读。上游自动规划不填。
+    ZiplineChainReport chain;
 };
 
 // 按调用线程记账, 寻路入口开始时清零、结束时取用

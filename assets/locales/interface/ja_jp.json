@@ -3115,6 +3115,8 @@
     "task.YuanyuanManor.option.MaxRounds.label": "最大経営回数を設定",
     "task.YuanyuanManor.option.MaxRounds.pattern_msg": "0～20の整数を入力してください。0を入力すると経営段階をスキップします。",
     "task.YuanyuanManor.option.UseDailyRefresh.label": "毎日更新を利用する",
+    "task.ZiplineChainProbe.description": "プリセットのジップライン経路だけを走り、終点に到達できるかを確認します。依頼の受注・荷物の取得・配達は行いません。ゲーム内の配達回数を使い切ったときのデータ収集用に、各経路 3 回ずつ実行します。",
+    "task.ZiplineChainProbe.label": "🧪 ジップライン経路の終点到達検証",
     "task.ZiplineImport.description": "公式マップにログインし、現在のアカウントのジップライン座標を取り込んで経路探索に使用します。\n**一度取り込めば長期有効。初回利用時、またはアカウントのジップラインが変わったときだけ再実行してください。**",
     "task.ZiplineImport.label": "🚡 ジップライン座標をインポート／更新",
     "weapon.wpn_claym_0003": "★4 工業零点一",

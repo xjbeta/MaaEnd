@@ -519,6 +519,7 @@ struct NaviParamInput
     double snap_radius_ = 5.0;
     // 没写的路线也会在划算时坐滑索, 只有写 false 才关
     bool zip_ = true;
+    // 调试截图, 默认关
     NaviActionListInput action_;
     NaviActionListInput actions_;
     double x_ = 0.0;
@@ -596,6 +597,7 @@ NaviParam build_navi_param(const json::value& custom_action_param, const NaviPar
     param.boat_enabled = transit.boat_;
     param.lifter_enabled = transit.lifter_;
     param.jump_pad_enabled = transit.jump_pad_;
+    param.debug_capture = false;
     param.enable_bootstrap_navmesh = input.enable_bootstrap_navmesh_;
     param.navmesh_file = authored_navmesh_file(custom_action_param, input, param.navmesh_file);
     param.navmesh_snap_radius = authored_snap_radius(custom_action_param, input, param.navmesh_snap_radius);
@@ -1051,6 +1053,11 @@ bool TryParseNaviParam(NaviParam* out_param, const json::value& custom_action_pa
     }
 
     NaviParam param = build_navi_param(custom_action_param, input, transit);
+    // 调试开关单独读: MEO_FROMJSON 的字段上限是 64 个宏参数(约 21 项), 再往里加就撑爆。
+    if (custom_action_param.is_object() && custom_action_param.as_object().contains("debug_capture")) {
+        param.debug_capture = custom_action_param.as_object().at("debug_capture").is_boolean()
+                              && custom_action_param.as_object().at("debug_capture").as_boolean();
+    }
     if (!append_route_waypoints(&param, custom_action_param, input, caller_name_text)
         || !apply_route_defaults(&param.path, route_interact, route_find, caller_name_text)) {
         return false;

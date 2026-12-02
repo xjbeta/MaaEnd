@@ -531,15 +531,33 @@
                             },
                             "path": {
                                 "type": "array",
-                                "description": "目的地路线，与 MapNavigateAction 同格式。第一个 NAVMESH 是链首锚点，最后一个 INTERACT 是交货点，中间会被换成预制滑索链。"
+                                "description": "目的地路线，与 MapNavigateAction 同格式。第一个 NAVMESH 是链首锚点，最后一个 INTERACT 是交货点，中间会被换成预制滑索链。与 route_node 二选一。"
+                            },
+                            "route_node": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "可选。从另一个 Pipeline 节点读路线（读它的 custom_action_param），而不是在参数里内联 path。测试任务靠它直接复用送货任务的路线节点，两边共用同一份 path。"
                             },
                             "chain_id": {
                                 "type": "string",
                                 "description": "可选。直接指定 zipline_chains.json 里的链 id，跳过两端锚点反查。"
                             },
+                            "stop_at_tail": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "可选。滑到链尾即判定成功，丢掉交货点那一段。验证任务用：身上没有送货委托时终点交互不会出现，不该因此判链失败。"
+                            },
+                            "debug_capture": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "可选。滑行中把少量现场截图存到 debug/record/zipline/。写盘是同步 IO，只有验证任务该开。"
+                            },
                             "heading_source": {
                                 "type": "string",
-                                "enum": ["character", "camera"],
+                                "enum": [
+                                    "character",
+                                    "camera"
+                                ],
                                 "default": "character"
                             },
                             "zip": {

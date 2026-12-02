@@ -26,6 +26,10 @@ std::optional<double> ZiplineIoTurnYaw(ZiplineIo* io, double delta_deg);
 bool ZiplineIoLowerPitchTo(ZiplineIo* io, double elevation_deg);
 // 识别不到交互提示时不发按键, 返回是否识别到
 bool ZiplineIoPressMount(ZiplineIo* io);
+// 识别「直接前往下一连接点」是否在屏上。读不到帧或派发失败返回 nullopt。
+std::optional<bool> ZiplineIoNextHopPrompt(ZiplineIo* io);
+// 调试截图, 只有 NaviParam::debug_capture 为真时才落盘; 任何失败都静默跳过
+void ZiplineIoCapture(ZiplineIo* io, const char* tag);
 void ZiplineIoFireLaunch(ZiplineIo* io);
 void ZiplineIoDismount(ZiplineIo* io);
 void ZiplineIoWait(ZiplineIo* io, int32_t ms);
@@ -65,6 +69,9 @@ struct LandingWatch
     int miss_streak = 0;
     int settle_hits = 0;
     bool riding_entered = false;
+    // 小地图重新出现后的第一帧定位, 即真实到达点。落地后人不再移动, 之后定位器的抖动
+    // 会把位置拽偏几十像素(实测 53px), 判落地要用这一帧而不是抖动结束那帧。
+    std::optional<NaviPosition> arrival_fix;
     std::optional<std::chrono::steady_clock::time_point> minimap_back_at;
     std::optional<std::chrono::steady_clock::time_point> unknown_deadline;
 };
@@ -107,6 +114,18 @@ struct ZiplineRide
 
     std::optional<NaviPosition> last_fix;
     LandingWatch landing;
+
+    // 滑行途中周期性点「直接前往下一连接点」用, 避免每帧都点
+    std::optional<std::chrono::steady_clock::time_point> next_hop_tapped_at;
+    // 上次识别这只按钮的时刻与结果, 只在结果变化时打日志
+    std::optional<std::chrono::steady_clock::time_point> next_hop_probed_at;
+    bool next_hop_seen = false;
+    // 调试截图配额, 每跳重置。按钮一闪一灭会反复触发, 不设上限会把图堆成山。
+    int debug_hit_captures = 0;
+
+    // 预设链的执行结果, 由 StartZiplineHop 从 Navigator 注入。为空表示这一跳不是
+    // 我们铺的链(上游自动规划), 任何链状态都不记。
+    ZiplineChainReport* chain_report = nullptr;
 
     YawAim aim;
     std::optional<int32_t> aim_budget_ms;

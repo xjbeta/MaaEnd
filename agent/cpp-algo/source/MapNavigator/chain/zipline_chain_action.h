@@ -5,15 +5,8 @@
 namespace mapnavigator::chain
 {
 
-// 滑索链外挂模块的入口。
-//
-// 流程:
-//   1. 从 custom_action_param 读 map_id / 仓储路线节点 / 目的地路线节点
-//   2. 门禁: 塔数据 + 标定 + 链数据, 三份对齐才继续
-//   3. 用交货点与快递站锚点严格反查链, 两端都得贴近
-//   4. 走到链首塔上索, 然后沿链滑到终点
-//
-// 任何一步不成立都返回 false, 由 pipeline 决定回退。
+// MaaFramework 的注册入口。真正的逻辑在 zipline_chain_runner.h 的
+// RunZiplineChainRoute —— 测试任务与送货任务都调那一份, 这里只是薄壳。
 MaaBool MAA_CALL ZiplineChainActionRun(
     MaaContext* context,
     MaaTaskId task_id,
