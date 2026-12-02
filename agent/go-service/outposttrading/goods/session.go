@@ -27,6 +27,8 @@ const (
 	priorityOperationCommit         = "commit"
 	priorityOperationAdopt          = "adopt"
 	priorityOperationOutOfStock     = "out_of_stock"
+	priorityOperationResetEvenSell  = "reset_even_sell"
+	priorityOperationRegisterEven   = "register_even_sell"
 )
 
 type prioritySessionActionParam struct {
@@ -44,6 +46,9 @@ type prioritySelectionPolicy struct {
 	OnlyPreferred    bool
 	Strategy         sellstrategy.Kind
 	MinimumUnitPrice int
+	// EvenSell 非空时表示当前地区启用「均匀售卖」：只在这些物品里按库存降序选，
+	// 与优先售卖、选品策略和最低单价都无关。
+	EvenSell []string
 }
 
 type priorityExhaustionObservation struct {
@@ -69,6 +74,8 @@ type prioritySelectionSessionState struct {
 	OutOfStock       map[string]struct{}
 	Exhaustion       map[string]priorityExhaustionObservation
 	GoodsSelection   goodsSelectionSessionState
+	EvenSellEnabled  bool
+	EvenSell         []string
 }
 
 var (
@@ -135,6 +142,27 @@ func (a *PrioritySessionAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) 
 			Bool("registered", registered).
 			Msg("preferred selling item registered")
 		return true
+	case priorityOperationResetEvenSell:
+		configureEvenSell(param.Enabled)
+		log.Info().Str("component", prioritySessionActionName).
+			Bool("enabled", param.Enabled).
+			Msg("even sell session configured")
+		if param.Enabled {
+			printRuntimeEvenSellEnabled(ctx)
+		}
+		return true
+	case priorityOperationRegisterEven:
+		if param.ItemID == "" {
+			log.Debug().Str("component", prioritySessionActionName).
+				Msg("unconfigured even sell slot skipped")
+			return true
+		}
+		registered := registerEvenSellItem(param.ItemID)
+		log.Info().Str("component", prioritySessionActionName).
+			Str("item_id", param.ItemID).
+			Bool("registered", registered).
+			Msg("even sell item registered")
+		return true
 	case priorityOperationCommit:
 		itemID, ok := prioritySelectionCommit(param.Location)
 		if !ok {
@@ -197,7 +225,8 @@ func parsePrioritySessionActionParam(arg *maa.CustomActionArg) (*prioritySession
 	param.Location = strings.TrimSpace(param.Location)
 	param.ItemID = strings.TrimSpace(param.ItemID)
 	switch param.Operation {
-	case priorityOperationConfigure, priorityOperationResetItems, priorityOperationResetSelection:
+	case priorityOperationConfigure, priorityOperationResetItems, priorityOperationResetSelection,
+		priorityOperationResetEvenSell:
 	case priorityOperationStrategy:
 		if _, ok := sellstrategy.New(param.Strategy); !ok {
 			return nil, fmt.Errorf("invalid selection strategy %q", param.Strategy)
@@ -206,7 +235,7 @@ func parsePrioritySessionActionParam(arg *maa.CustomActionArg) (*prioritySession
 		if param.MinimumPrice < 0 {
 			return nil, fmt.Errorf("minimum unit price must not be negative: %d", param.MinimumPrice)
 		}
-	case priorityOperationRegister:
+	case priorityOperationRegister, priorityOperationRegisterEven:
 	case priorityOperationCommit, priorityOperationAdopt, priorityOperationOutOfStock:
 		if param.Location == "" {
 			return nil, fmt.Errorf("location is empty")
@@ -230,6 +259,7 @@ func newPrioritySelectionSessionState() prioritySelectionSessionState {
 		OutOfStock:     map[string]struct{}{},
 		Exhaustion:     map[string]priorityExhaustionObservation{},
 		GoodsSelection: goodsSelectionSessionState{},
+		EvenSell:       []string{},
 	}
 }
 
@@ -275,12 +305,37 @@ func registerPriorityItem(itemID string) bool {
 	return true
 }
 
+// configureEvenSell 切换当前地区的均匀售卖，并清空该地区的均匀售卖物品表。
+func configureEvenSell(enabled bool) {
+	prioritySelectionMu.Lock()
+	defer prioritySelectionMu.Unlock()
+	prioritySelection.EvenSellEnabled = enabled
+	prioritySelection.EvenSell = []string{}
+}
+
+// registerEvenSellItem 登记当前地区均匀售卖的一种物品，重复物品只保留一次。
+func registerEvenSellItem(itemID string) bool {
+	prioritySelectionMu.Lock()
+	defer prioritySelectionMu.Unlock()
+	for _, registered := range prioritySelection.EvenSell {
+		if registered == itemID {
+			return false
+		}
+	}
+	prioritySelection.EvenSell = append(prioritySelection.EvenSell, itemID)
+	return true
+}
+
 func priorityPolicySnapshot() prioritySelectionPolicy {
 	prioritySelectionMu.Lock()
 	defer prioritySelectionMu.Unlock()
 	policy := prioritySelectionPolicy{
 		Strategy:         prioritySelection.Strategy,
 		MinimumUnitPrice: prioritySelection.MinimumUnitPrice,
+	}
+	// 均匀售卖是独立开关，不受优先售卖总开关影响。
+	if prioritySelection.EvenSellEnabled && len(prioritySelection.EvenSell) > 0 {
+		policy.EvenSell = append([]string{}, prioritySelection.EvenSell...)
 	}
 	if !prioritySelection.Enabled || !prioritySelection.RegionEnabled {
 		return policy

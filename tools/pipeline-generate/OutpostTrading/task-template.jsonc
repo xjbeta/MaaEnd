@@ -204,6 +204,27 @@
             "cases": "${PriorityItemCases6}",
             "default_case": "None"
         },
+        // 售卖白名单是独立的一块：该地区只卖勾选的物品，选品策略、最低单价、
+        // 保留规则仍按原设置；与启用优先售卖互斥。规则说明只写在总开关上，避免重复。
+        "SellProductEvenSellRules": {
+            "type": "switch",
+            "label": "$task.OutpostTrading.EvenSellSwitch",
+            "description": "$task.OutpostTrading.EvenSellSwitchDescription",
+            "cases": "${EvenSellRuleSwitchCases}",
+            "default_case": "No"
+        },
+        "SellProduct${RegionPrefix}EvenSellRules": {
+            "type": "switch",
+            "label": "$task.OutpostTrading.EvenSellRules${RegionPrefix}",
+            "cases": "${RegionEvenSellRuleSwitchCases}",
+            "default_case": "No"
+        },
+        "SellProduct${RegionPrefix}EvenSellItems": {
+            "type": "checkbox",
+            "label": "$task.OutpostTrading.EvenSellItems",
+            "description": "$task.OutpostTrading.EvenSellItemsDescription",
+            "cases": "${EvenSellItemCases}"
+        },
         "SellProductItemReserveRules": {
             "type": "switch",
             "label": "$task.OutpostTrading.ReserveSwitch",

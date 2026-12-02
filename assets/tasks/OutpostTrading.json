@@ -26,6 +26,7 @@
                 "SellProductSelectionStrategy",
                 "SellProductStockMinimumUnitPrice",
                 "SellProductPriorityRules",
+                "SellProductEvenSellRules",
                 "SellProductItemReserveRules",
                 "ValleyIVSell",
                 "WulingSell"
@@ -1429,6 +1430,180 @@
                 }
             ],
             "default_case": "None"
+        },
+        "SellProductEvenSellRules": {
+            "type": "switch",
+            "label": "$task.OutpostTrading.EvenSellSwitch",
+            "description": "$task.OutpostTrading.EvenSellSwitchDescription",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "SellProductValleyIVEvenSellRules",
+                        "SellProductWulingEvenSellRules"
+                    ],
+                    "pipeline_override": {
+                        "OutpostTradingConfigurePrioritySession": {
+                            "custom_action_param": {
+                                "operation": "configure",
+                                "enabled": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
+        },
+        "SellProductValleyIVEvenSellRules": {
+            "type": "switch",
+            "label": "$task.OutpostTrading.EvenSellRulesValleyIV",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "SellProductValleyIVEvenSellItems"
+                    ],
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVInitializeEvenSellSession": {
+                            "custom_action_param": {
+                                "operation": "reset_even_sell",
+                                "enabled": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
+        },
+        "SellProductValleyIVEvenSellItems": {
+            "type": "checkbox",
+            "label": "$task.OutpostTrading.EvenSellItems",
+            "description": "$task.OutpostTrading.EvenSellItemsDescription",
+            "cases": [
+                {
+                    "name": "精选荞愈胶囊",
+                    "label": "$item.BuckCapsuleA",
+                    "icon": "resource/image/UI/Item/item_bottled_rec_hp_3.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem1": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_rec_hp_3"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "高容谷地电池",
+                    "label": "$item.HCValleyBattery",
+                    "icon": "resource/image/UI/Item/item_proc_battery_3.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem2": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_proc_battery_3"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "精选柑实罐头",
+                    "label": "$item.CannedCitromeA",
+                    "icon": "resource/image/UI/Item/item_bottled_food_3.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem3": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_food_3"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "中容谷地电池",
+                    "label": "$item.SCValleyBattery",
+                    "icon": "resource/image/UI/Item/item_proc_battery_2.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem4": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_proc_battery_2"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "优质荞愈胶囊",
+                    "label": "$item.BuckCapsuleB",
+                    "icon": "resource/image/UI/Item/item_bottled_rec_hp_2.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem5": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_rec_hp_2"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "优质柑实罐头",
+                    "label": "$item.CannedCitromeB",
+                    "icon": "resource/image/UI/Item/item_bottled_food_2.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem6": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_food_2"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "低容谷地电池",
+                    "label": "$item.LCValleyBattery",
+                    "icon": "resource/image/UI/Item/item_proc_battery_1.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem7": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_proc_battery_1"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "荞愈胶囊",
+                    "label": "$item.BuckCapsuleC",
+                    "icon": "resource/image/UI/Item/item_bottled_rec_hp_1.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem8": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_rec_hp_1"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "柑实罐头",
+                    "label": "$item.CannedCitromeC",
+                    "icon": "resource/image/UI/Item/item_bottled_food_1.png",
+                    "pipeline_override": {
+                        "OutpostTradingValleyIVRegisterEvenSellItem9": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_food_1"
+                            }
+                        }
+                    }
+                }
+            ]
         },
         "SellProductItemReserveRules": {
             "type": "switch",
@@ -6050,6 +6225,154 @@
                 }
             ],
             "default_case": "None"
+        },
+        "SellProductWulingEvenSellRules": {
+            "type": "switch",
+            "label": "$task.OutpostTrading.EvenSellRulesWuling",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "SellProductWulingEvenSellItems"
+                    ],
+                    "pipeline_override": {
+                        "OutpostTradingWulingInitializeEvenSellSession": {
+                            "custom_action_param": {
+                                "operation": "reset_even_sell",
+                                "enabled": true
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
+        },
+        "SellProductWulingEvenSellItems": {
+            "type": "checkbox",
+            "label": "$task.OutpostTrading.EvenSellItems",
+            "description": "$task.OutpostTrading.EvenSellItemsDescription",
+            "cases": [
+                {
+                    "name": "灼铜零件",
+                    "label": "$item.CopperEnr2Cmpt",
+                    "icon": "resource/image/UI/Item/item_copper_enr2_cmpt.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem1": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_copper_enr2_cmpt"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "中容武陵电池",
+                    "label": "$item.SCWulingBattery",
+                    "icon": "resource/image/UI/Item/item_proc_battery_5.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem2": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_proc_battery_5"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "赫铜零件",
+                    "label": "$item.HetonitePart",
+                    "icon": "resource/image/UI/Item/item_copper_enr_cmpt.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem3": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_copper_enr_cmpt"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "重息壤",
+                    "label": "$item.HeavyXiranite",
+                    "icon": "resource/image/UI/Item/item_xiranite_enr_powder.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem4": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_xiranite_enr_powder"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "低容武陵电池",
+                    "label": "$item.LCWulingBattery",
+                    "icon": "resource/image/UI/Item/item_proc_battery_4.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem5": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_proc_battery_4"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "优质芽针针剂",
+                    "label": "$item.YazhenSyringeA",
+                    "icon": "resource/image/UI/Item/item_bottled_rec_hp_5.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem6": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_rec_hp_5"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "优质锦草软饮",
+                    "label": "$item.JincaoTea",
+                    "icon": "resource/image/UI/Item/item_bottled_food_5.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem7": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_food_5"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "芽针针剂",
+                    "label": "$item.YazhenSyringeC",
+                    "icon": "resource/image/UI/Item/item_bottled_rec_hp_4.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem8": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_rec_hp_4"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "锦草软饮",
+                    "label": "$item.JincaoDrink",
+                    "icon": "resource/image/UI/Item/item_bottled_food_4.png",
+                    "pipeline_override": {
+                        "OutpostTradingWulingRegisterEvenSellItem9": {
+                            "custom_action_param": {
+                                "operation": "register_even_sell",
+                                "item_id": "item_bottled_food_4"
+                            }
+                        }
+                    }
+                }
+            ]
         },
         "WulingSell": {
             "type": "switch",

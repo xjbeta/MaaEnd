@@ -105,6 +105,7 @@ const TASK_OPTIONS = [
     "SellProductSelectionStrategy",
     "SellProductStockMinimumUnitPrice",
     "SellProductPriorityRules",
+    "SellProductEvenSellRules",
     "SellProductItemReserveRules",
     ...REGION_PREFIXES.map((regionPrefix) => `${regionPrefix}Sell`),
 ];
@@ -192,6 +193,76 @@ function buildPriorityItemCases(regionPrefix, slot) {
                     },
                 };
             }),
+    ];
+}
+
+// 售卖白名单：参考优先售卖的可选物品列表，但用一个多选（checkbox）选项承载。
+// 每个物品 case 覆盖一个固定编号的注册节点，选中即登记；未选中的节点保持空 item_id 直接跳过。
+const EVEN_SELL_MAX_ITEMS = 14;
+// 白名单可选列表不列低价值物品：这些货卖不了几个券，勾进去只会占槽位。
+// 门槛取最低售卖单价的默认值，避免出现「能勾选但运行时又被单价门槛滤掉」的矛盾。
+const EVEN_SELL_MIN_UNIT_PRICE = 10;
+
+function buildEvenSellItemCases(regionPrefix) {
+    const priceByItemID = PRIORITY_ITEM_PRICE_BY_REGION[regionPrefix] || new Map();
+    return Object.values(ITEMS)
+        .filter((item) => priceByItemID.has(item.id))
+        .filter((item) => priceByItemID.get(item.id) >= EVEN_SELL_MIN_UNIT_PRICE)
+        .sort(compareItemsByUnitPrice(priceByItemID))
+        .slice(0, EVEN_SELL_MAX_ITEMS)
+        .map((item, index) => {
+            const icon = buildItemIcon(item.id);
+            return {
+                name: item.name,
+                ...(item.label ? {label: item.label} : {}),
+                ...(icon ? {icon} : {}),
+                pipeline_override: {
+                    [`OutpostTrading${regionPrefix}RegisterEvenSellItem${index + 1}`]: {
+                        custom_action_param: {
+                            operation: "register_even_sell",
+                            item_id: item.id,
+                        },
+                    },
+                },
+            };
+        });
+}
+
+function buildEvenSellRuleSwitchCases(regionPrefixes) {
+    return [
+        {
+            name: "Yes",
+            option: regionPrefixes.map((regionPrefix) => `SellProduct${regionPrefix}EvenSellRules`),
+            // 售卖白名单与优先售卖互斥：开启后关闭优先售卖总开关，
+            // 各地区的优先槽位即便还留着配置也不会参与选品。
+            pipeline_override: {
+                OutpostTradingConfigurePrioritySession: {
+                    custom_action_param: {
+                        operation: "configure",
+                        enabled: false,
+                    },
+                },
+            },
+        },
+        {name: "No"},
+    ];
+}
+
+function buildRegionEvenSellRuleSwitchCases(regionPrefix) {
+    return [
+        {
+            name: "Yes",
+            option: [`SellProduct${regionPrefix}EvenSellItems`],
+            pipeline_override: {
+                [`OutpostTrading${regionPrefix}InitializeEvenSellSession`]: {
+                    custom_action_param: {
+                        operation: "reset_even_sell",
+                        enabled: true,
+                    },
+                },
+            },
+        },
+        {name: "No"},
     ];
 }
 
@@ -378,6 +449,7 @@ function buildOperatorRefreshModeCases(locations) {
 const OPERATOR_REFRESH_MODE_CASES = buildOperatorRefreshModeCases(LOCATIONS);
 const SELECTION_STRATEGY_CASES = buildSelectionStrategyCases();
 const PRIORITY_RULE_SWITCH_CASES = buildPriorityRuleSwitchCases(REGION_PREFIXES);
+const EVEN_SELL_RULE_SWITCH_CASES = buildEvenSellRuleSwitchCases(REGION_PREFIXES);
 const ONLY_PREFERRED_SWITCH_CASES = buildOnlyPreferredSwitchCases();
 const RESERVE_RULE_SWITCH_CASES = buildReserveRuleSwitchCases();
 
@@ -416,6 +488,9 @@ export const outpostTradingTaskRows = LOCATIONS.map((loc, index) => {
         ),
         PriorityRuleSwitchCases: index === 0 ? PRIORITY_RULE_SWITCH_CASES : [],
         RegionPriorityRuleSwitchCases: firstInRegion ? buildRegionPriorityRuleSwitchCases(loc.RegionPrefix) : [],
+        EvenSellItemCases: firstInRegion ? buildEvenSellItemCases(loc.RegionPrefix) : [],
+        EvenSellRuleSwitchCases: index === 0 ? EVEN_SELL_RULE_SWITCH_CASES : [],
+        RegionEvenSellRuleSwitchCases: firstInRegion ? buildRegionEvenSellRuleSwitchCases(loc.RegionPrefix) : [],
         ReserveRuleSwitchCases: index === 0 ? RESERVE_RULE_SWITCH_CASES : [],
         ...spreadSlotCases("ReserveItemCases", index === 0, buildReserveItemCases),
         ...spreadSlotCases("ReserveModeCases", index === 0, buildReserveModeCases),
