@@ -20,8 +20,7 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   │    ├─ InitializeReserveSession → RegisterReserveRule1..6   重置并注册保留规则（空槽位 no-op）
   │    ├─ InitializeOperatorSession → RegisterLocation × 6     重置干员会话并注册启用据点
   │    ├─ ConfigurePrioritySession                             优先售卖总开关/严格模式
-  │    ├─ ConfigureSelectionStrategy                           选品策略（稀有度/单价/库存）
-  │    └─ ConfigureMinimumPrice                                最低售卖单价（对所有策略生效）
+  │    └─ ConfigureSelectionStrategy                           选品策略（稀有度/单价/库存）
   └─ OutpostTradingLoop                       按新地区优先遍历：武陵 → 四号谷地 → OutpostTradingTaskEnd
 
 每个地区（OutpostTrading{Region} → OutpostTrading{Region}Sell）
@@ -57,7 +56,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 > [!IMPORTANT]
 >
-> `InitializeReserveSession` 必须排在三个 `Configure*` 之前：其 `reset` 会连带重置整个优先售卖会话（总开关、严格模式、选品策略、最低单价），顺序颠倒会吞掉配置。`InitializeOperatorSession` 与货品会话完全独立，位置可自由调整。
+> `InitializeReserveSession` 必须排在两个 `Configure*` 之前：其 `reset` 会连带重置整个优先售卖会话（总开关、严格模式、选品策略），顺序颠倒会吞掉配置。`InitializeOperatorSession` 与货品会话完全独立，位置可自由调整。
 
 ## 自动售卖规则（Go `goods/`）
 
@@ -69,7 +68,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 | 单价优先 | 单价降序 → 稀有度降序 → 稳定序 | 同上 |
 | 库存优先 | 仓储数量降序 → 单价 → 稀有度 → 稳定序 | 要求库存已识别 |
 
-最低售卖单价（任务选项 `SellProductStockMinimumUnitPrice`，默认 10）对**所有**策略生效：单价低于门槛的货品不会被选择，运行时计划里单独列为「低于最低单价排除」。优先货品是用户明确指定的，不受这条限制。
+最低售卖单价的界面选项与流水线节点已移除（`SellProductStockMinimumUnitPrice` / `OutpostTradingConfigureMinimumPrice`），低价值货改由售卖白名单的可选列表把关，单选品策略不再按单价过滤。Go 侧 `configure_minimum_price` 操作与 schema 仍保留，保证上游同步不冲突；不传该操作时单价门槛为 0（不过滤）。
 
 ### 选品识别（`OutpostTradingPriorityItem` 自定义识别器）
 
@@ -104,7 +103,8 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 - 任务选项 `SellProductEvenSellRules` 是总开关，开启后每个地区各有一个多选清单 `SellProduct<地区>EvenSellItems`，选项取该地区可售物品，可勾选多种。生成器只列单价 ≥ `EVEN_SELL_MIN_UNIT_PRICE`（10）的物品，低价值货（息壤、赤铜零件等）不进可选列表。
 - 与「启用优先售卖」互斥：启用白名单时会把优先售卖会话 `enabled` 覆盖为 `false`；保留规则（含永不售卖）照常生效。
-- 白名单只收窄「卖哪些」：选品策略、优先槽位、最低售卖单价、据点内换货全部沿用原有设定，不做任何覆盖。低价值物品不勾选即可，不需要额外把单价门槛归零。
+- 白名单只收窄「卖哪些」：选品策略、优先槽位、据点内换货全部沿用原有设定，不做任何覆盖。低价值物品直接不进可选列表，也不需要再配单价门槛（该选项已移除）。
+- 任务选项里白名单排在选品策略之后、优先售卖之前。
 - 代码上就是 `selectGoodsTarget` 的候选集合多一道白名单过滤（`policy.EvenSell` 非空时生效），`BuildLocationPlan` 的计划展示同样只列勾选物品，排序仍按当前策略。
 
 ### 缺货
@@ -150,7 +150,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 ## 运行期提示
 
 - 复用干员快照时输出该账号 `updated_at` 的本地时间。
-- 进据点后输出：售卖/售后干员目标、货品计划（静态策略列出顺序、库存策略提示扫描后决定）、缺货/已达保留量/永不售卖/低于最低单价的排除项与适用保留规则。
+- 进据点后输出：售卖/售后干员目标、货品计划（静态策略列出顺序、库存策略提示扫描后决定）、缺货/已达保留量/永不售卖的排除项与适用保留规则。
 - 之后输出干员沿用/切换结果、交易完成、缺货、保留达成、冲突重规划、扫描失败等动态状态。
 - 文本均跟随客户端语言：Pipeline `focus` 用 interface i18n，Go 输出用 go-service i18n。
 

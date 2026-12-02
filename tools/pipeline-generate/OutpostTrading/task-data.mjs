@@ -103,9 +103,8 @@ const TASK_OPTIONS = [
     "SellProductSchedule",
     "SellProductOperatorAutoSwitch",
     "SellProductSelectionStrategy",
-    "SellProductStockMinimumUnitPrice",
-    "SellProductPriorityRules",
     "SellProductEvenSellRules",
+    "SellProductPriorityRules",
     "SellProductItemReserveRules",
     ...REGION_PREFIXES.map((regionPrefix) => `${regionPrefix}Sell`),
 ];
