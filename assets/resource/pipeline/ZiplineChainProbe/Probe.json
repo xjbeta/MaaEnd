@@ -1,0 +1,253 @@
+{
+    // 滑索链终点验证。只跑链、确认终点能认出来, 不接单、不取货、不交货。
+    // 游戏内送货次数用完时靠它收数据: 传送回试验园区(锚点就在快递站旁), 跑链, 再传送。
+    // 单轮失败不中断后续轮次, 六轮都跑完才好统计。
+    "ZiplineChainProbeMain": {
+        "desc": "滑索链终点验证入口: 两条线各 3 次",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "ZiplineChainProbeRound1"
+        ]
+    },
+    "ZiplineChainProbeRound1": {
+        "desc": "第 1 轮: 阿禾线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunAhHe"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound2"
+        ]
+    },
+    "ZiplineChainProbeRound2": {
+        "desc": "第 2 轮: 赵昭线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunZhaoZhao"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound3"
+        ]
+    },
+    "ZiplineChainProbeRound3": {
+        "desc": "第 3 轮: 阿禾线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunAhHe"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound4"
+        ]
+    },
+    "ZiplineChainProbeRound4": {
+        "desc": "第 4 轮: 赵昭线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunZhaoZhao"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound5"
+        ]
+    },
+    "ZiplineChainProbeRound5": {
+        "desc": "第 5 轮: 阿禾线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunAhHe"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound6"
+        ]
+    },
+    "ZiplineChainProbeRound6": {
+        "desc": "第 6 轮: 赵昭线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunZhaoZhao"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeDone"
+        ]
+    },
+    // 阿禾线: 4 根塔, 3 跳。路线与 AutoDelivery 的同名节点完全一致。
+    "ZiplineChainProbeRunAhHe": {
+        "desc": "跑阿禾线并确认终点",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ZiplineChainAction",
+        "custom_action_param": {
+            "map_id": "map02",
+            "path": [
+                {
+                    "action": "ZONE",
+                    "zone_id": "Wuling_Base"
+                },
+                {
+                    "action": "NAVMESH",
+                    "target": [
+                        1348.24,
+                        1744.17
+                    ],
+                    "required": true
+                },
+                {
+                    "action": "NAVMESH",
+                    "target": [
+                        1465.873,
+                        1533.922
+                    ],
+                    "target_deck_y": 259.142,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1465.873,
+                        1533.922
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "阿禾",
+                        "(?i)Ah\\s*He",
+                        "フウ",
+                        "수이"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
+                }
+            ],
+            "zip": true,
+            "heading_source": "camera"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Action.Succeeded": "阿禾线到达终点",
+            "Node.Action.Failed": "阿禾线失败"
+        }
+    },
+    // 赵昭线: 5 根塔, 4 跳
+    "ZiplineChainProbeRunZhaoZhao": {
+        "desc": "跑赵昭线并确认终点",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ZiplineChainAction",
+        "custom_action_param": {
+            "map_id": "map02",
+            "path": [
+                {
+                    "action": "ZONE",
+                    "zone_id": "Wuling_Base"
+                },
+                {
+                    "action": "NAVMESH",
+                    "target": [
+                        1348.24,
+                        1744.17
+                    ],
+                    "required": true
+                },
+                {
+                    "action": "NAVMESH",
+                    "target": [
+                        1479.764,
+                        1633.923
+                    ],
+                    "target_deck_y": 253.642,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1479.764,
+                        1633.923
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "赵昭",
+                        "趙昭",
+                        "(?i)Zhao\\s*Zhao",
+                        "ジャオ・ジャオ",
+                        "조조"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
+                }
+            ],
+            "zip": true,
+            "heading_source": "camera"
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Action.Succeeded": "赵昭线到达终点",
+            "Node.Action.Failed": "赵昭线失败"
+        }
+    },
+    "ZiplineChainProbeDone": {
+        "desc": "六轮结束",
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}

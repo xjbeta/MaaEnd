@@ -3174,5 +3174,7 @@
     "weapon.wpn_sword_0023": "★5 点心时刻",
     "weapon.wpn_sword_0024": "★6 聚合工业",
     "weapon.wpn_sword_0025": "★6 唤月",
-    "weapon.wpn_sword_0026": "★6 遥望"
+    "weapon.wpn_sword_0026": "★6 遥望",
+    "task.ZiplineChainProbe.label": "🧪滑索链终点验证",
+    "task.ZiplineChainProbe.description": "只跑滑索链并确认终点，不接单不取货不交货。两条线各 3 次，用于游戏内送货次数用完时收数据。"
 }
