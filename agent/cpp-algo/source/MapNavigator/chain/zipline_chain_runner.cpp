@@ -22,6 +22,7 @@
 #include "../process_state.h"
 #include "../sensing/pipeline_node_reader.h"
 #include "../zipline/zipline_leg_planner.h"
+#include "../zipline/zipline_preference.h"
 #include "../zipline/zipline_types.h"
 #include "zipline_chain_catalog.h"
 #include "zipline_chain_health.h"
@@ -86,6 +87,33 @@ bool parse_param(const char* raw, ChainActionParam* out)
 // 整份丢给 TryParseNaviParam 不干净，两边统一只挑这些键。
 constexpr const char* kRouteKeys[] = { "zip", "heading_source", "arrival_timeout", "sprint_threshold", "debug_capture" };
 
+// MaaContextGetNodeData 回吐的是框架归一化后的结构, 不是作者写的原始 JSON:
+//
+//   { "recognition": { "type": "DirectHit", "param": { ... } },
+//     "action":      { "type": "Custom",
+//                      "param": { "custom_action": "ZiplineChainAction",
+//                                 "custom_action_param": { "path": [...] } } } }
+//
+// 所以 custom_action_param 在 action.param 底下, 顶层没有。见 MaaFramework 的
+// PipelineDumper::dump_act(Action::Type::Custom) —— 它写的是 JCustomAction。
+const json::value* find_custom_action_param(const json::object& node)
+{
+    if (node.contains("action") && node.at("action").is_object()) {
+        const json::object& action = node.at("action").as_object();
+        if (action.contains("param") && action.at("param").is_object()) {
+            const json::object& param = action.at("param").as_object();
+            if (param.contains("custom_action_param")) {
+                return &param.at("custom_action_param");
+            }
+        }
+    }
+    // 兜底: 万一将来框架改成回吐原始节点, 顶层也能认
+    if (node.contains("custom_action_param")) {
+        return &node.at("custom_action_param");
+    }
+    return nullptr;
+}
+
 // 解析路线: 优先用参数里内联的 path, 否则读 route_node 节点的 custom_action_param。
 bool read_route_param(const ChainActionParam& action_param, MaaContext* context, NaviParam* out)
 {
@@ -103,22 +131,29 @@ bool read_route_param(const ChainActionParam& action_param, MaaContext* context,
         LogWarn << "ZiplineChain: cannot read route node" << VAR(node);
         return false;
     }
-    // 与 MapNavigateAction 一样: 解析的是 custom_action_param, 不是整个节点
-    if (!object->contains("custom_action_param")) {
-        LogWarn << "ZiplineChain: route node has no custom_action_param" << VAR(node);
+    const json::value* raw = find_custom_action_param(*object);
+    if (raw == nullptr) {
+        // 带上节点里实际的键和动作类型, 下次读错能一眼看出是哪一层变了
+        const std::string action_type = [&object] {
+            if (!object->contains("action") || !object->at("action").is_object()) {
+                return std::string {};
+            }
+            return object->at("action").as_object().get("type", std::string {});
+        }();
+        LogWarn << "ZiplineChain: route node has no custom_action_param" << VAR(node) << VAR(action_type)
+                << VAR_AS(node_keys, object->size());
         return false;
     }
-    const json::value& raw = object->at("custom_action_param");
-    if (!raw.is_object() || !raw.as_object().contains("path")) {
+    if (!raw->is_object() || !raw->as_object().contains("path")) {
         LogWarn << "ZiplineChain: route node param has no path" << VAR(node);
         return false;
     }
     // 只挑路线键: 节点里属于 ZiplineChainAction 自己的 map_id / chain_id 不该进 NaviParam
     json::object route;
-    route["path"] = raw.as_object().at("path");
+    route["path"] = raw->as_object().at("path");
     for (const char* key : kRouteKeys) {
-        if (raw.as_object().contains(key)) {
-            route[key] = raw.as_object().at(key);
+        if (raw->as_object().contains(key)) {
+            route[key] = raw->as_object().at(key);
         }
     }
     if (!TryParseNaviParam(out, json::value(std::move(route)), "ZiplineChainAction")) {
@@ -149,6 +184,17 @@ ZiplineNodeRef to_node_ref(const ChainTower& tower)
     ref.y = tower.px_y;
     ref.height = tower.height;
     return ref;
+}
+
+// 路线里第一个带坐标的点。stop_at_tail 用它当收尾终点 —— 作者的接近点比塔坐标可靠。
+std::optional<Waypoint> first_positioned_waypoint(const std::vector<Waypoint>& waypoints)
+{
+    for (const Waypoint& waypoint : waypoints) {
+        if (waypoint.has_position) {
+            return waypoint;
+        }
+    }
+    return std::nullopt;
 }
 
 // 下索后摆朝向用的点。离落点太近时方位就是噪声, 上游同样的处理是跳过这一步。
@@ -281,15 +327,31 @@ bool splice_chain_into_route(
         // 3a. 验证任务: 交货那一段整段丢掉, 只补一个链尾落点当终点。
         //     不能直接删干净: 最后一个 ZIPLINE 航点的坐标是「上索的那根塔」,
         //     把它当终点会让终点判据落在倒数第二根塔上, 人已经滑到链尾反而判没到。
-        //     有了这个点, 下索后原地就算到达, 也顺带把 exit_aim 省掉。
-        const ChainTower& tail = chain.towers.back();
-        Waypoint finish {
-            .x = tail.px_x,
-            .y = tail.px_y,
-            .action = ActionType::NAVMESH,
-        };
+        //
+        //     优先用作者路线里那个交货接近点 —— 它就在链尾塔旁边 (实测差 3~4 px),
+        //     而且 target_deck_y 是作者调过的面高; 塔高来自塔数据, 与 navmesh 面高
+        //     不是同一套语义, 拿它钉层可能落在隔壁层。作者点缺失时才退回塔坐标。
+        const std::optional<Waypoint> authored_stop = first_positioned_waypoint(trailing);
+        Waypoint finish;
+        if (authored_stop) {
+            finish = *authored_stop;
+            finish.action = ActionType::NAVMESH;
+            // 交货那一步的交互不属于链的验证范围, 剥掉
+            finish.interact_text.clear();
+            finish.interact_text_node.clear();
+            finish.interact_scan.clear();
+            finish.interact_rec = false;
+        }
+        else {
+            const ChainTower& tail = chain.towers.back();
+            finish = Waypoint {
+                .x = tail.px_x,
+                .y = tail.px_y,
+                .action = ActionType::NAVMESH,
+            };
+            finish.target_deck_y = tail.height;
+        }
         finish.strict_arrival = true;
-        finish.target_deck_y = tail.height;
         out->path.push_back(finish);
         return true;
     }
@@ -420,6 +482,8 @@ ChainRunResult RunZiplineChainRoute(MaaContext* context, const char* raw_param)
     result.used_chain = true;
     const bool navigated = RunNavigation(&g_chain_process_state, outcome, context, param);
     result.arrived = navigated;
+    // 与 MapNavigateAction 一样上报一次: 链降级后改走走路时, 用户要能在界面看到原因
+    NoticeZiplineOutcome(&g_chain_process_state.zipline_notices, context, *outcome);
 
     // 7. 按落点结果更新链的长期健康状态
     const ZiplineChainReport& report = outcome->chain;
