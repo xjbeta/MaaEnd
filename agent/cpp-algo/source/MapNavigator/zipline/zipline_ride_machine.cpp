@@ -506,11 +506,6 @@ StageResult classify(ZiplineRide* ride, ZiplineIo* io, std::chrono::steady_clock
     const LandingClass landing =
         ClassifyLanding(ride->last_fix, ride->origin, ride->target, landing_candidates(*ride), ride->landing.riding_entered, &reached);
     stamp_launch(ride, reached, landing);
-    // 落点判定那一帧留一张, 但正常 AtTarget 不留 —— 六轮下来 AtTarget 占绝大多数,
-    // 全留就是一堆没用的图。判成别的才值得看: 真落错, 还是定位偏了。
-    if (landing != LandingClass::AtTarget && landing != LandingClass::Pending) {
-        ZiplineIoCapture(io, "landed_other");
-    }
     LogInfo << "zipline/classified" << VAR(static_cast<int>(landing)) << VAR_AS(returning_, ride->returning)
             << VAR_AS(riding_entered_, ride->landing.riding_entered) << VAR_AS(pitch_tier_, ride->pitch_tier)
             << VAR_AS(hop_retry_count_, ride->hop_retry_count)
@@ -559,6 +554,13 @@ StageResult classify(ZiplineRide* ride, ZiplineIo* io, std::chrono::steady_clock
             return start_exit_aim(ride, done, now);
         }
         return start_dismount(ride, io, StageResult { .kind = StageResultKind::HopCompleted, .hop_completed = done }, now);
+    }
+
+    // 走到这里说明这一跳没有正常完成: 要么落错架子, 要么回程, 要么定位对不上。
+    // 只在真正失败时留一张落点帧 —— 正常落地(AtTarget / 连跳)不拍, 否则六轮下来
+    // 全是同一张没用的图。AtTarget 与连跳到链尾在各自分支里已经返回, 到不了这里。
+    if (landing != LandingClass::Pending && landing != LandingClass::Unknown) {
+        ZiplineIoCapture(io, "landed_other");
     }
     switch (landing) {
     case LandingClass::AtTarget:
@@ -834,12 +836,6 @@ StageResult tick_riding(ZiplineRide* ride, ZiplineIo* io, const ZiplineObservati
             ride->next_hop_seen = hit;
             LogInfo << "zipline/riding/next_hop_probe" << VAR_AS(hit_, hit) << VAR_AS(recognition_ok_, seen.has_value())
                     << VAR(probe_ms) << VAR_AS(StageElapsedMs(now), elapsed_ms);
-            // 按钮刚出现的那一帧最值得留: 识别判对没判对, 看这张就知道。
-            // 每跳最多两张, 按钮在滑行途中会一闪一灭, 不设上限会刷出一堆重复图。
-            if (hit && ride->debug_hit_captures < kZiplineDebugHitCaptures) {
-                ++ride->debug_hit_captures;
-                ZiplineIoCapture(io, "next_hop_hit");
-            }
         }
         const bool click_due = hit
                                && (!ride->next_hop_tapped_at || ElapsedMs(*ride->next_hop_tapped_at, now) >= kZiplineNextHopClickGapMs);
@@ -1112,7 +1108,6 @@ void ResetZiplineHop(ZiplineRide* ride)
     ride->next_hop_tapped_at.reset();
     ride->next_hop_probed_at.reset();
     ride->next_hop_seen = false;
-    ride->debug_hit_captures = 0;
     ride->aim = {};
     ride->exit_aim = {};
     ride->exit_aim_budget_ms = 0;

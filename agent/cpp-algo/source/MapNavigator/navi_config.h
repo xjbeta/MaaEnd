@@ -265,9 +265,6 @@ constexpr int32_t kZiplineRideTimeoutMs = 30000;
 constexpr int32_t kZiplineNextHopProbeMs = 300;
 // 按钮停留期间不重复点
 constexpr int32_t kZiplineNextHopClickGapMs = 700;
-// 调试截图配额: 每跳最多留几张「按钮命中」的图。滑行中按钮会一闪一灭,
-// 不设上限一次导航能刷出上百张, 而看两三张就够判断识别对不对。
-constexpr int32_t kZiplineDebugHitCaptures = 2;
 // 起滑后连续这么多帧定位不到算已滑出, 滑行中小地图整个隐藏
 constexpr int32_t kZiplineRideLostFixes = 3;
 // 起滑后等这么久再开始量位移
