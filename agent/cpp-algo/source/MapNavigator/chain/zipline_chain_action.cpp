@@ -1,5 +1,6 @@
 #include "zipline_chain_action.h"
 
+#include <cmath>
 #include <cstring>
 #include <optional>
 #include <string>
@@ -165,6 +166,20 @@ void append_chain_hops(
         plan.landing = to_node_ref(to);
         plan.planned_elevation_deg = CalcElevation(plan.mount, plan.landing);
         plan.chain_continues = hop + 2 < chain.towers.size();
+        // 记住链尾塔: 滑行途中连跳可能越过中间塔直接到链尾, 落地时靠它判断「滑索到头了」
+        plan.chain_tail = to_node_ref(chain.towers.back());
+        // 连点「直接前往下一连接点」的截止时刻。按钮在接近下一根塔约 30m 处才出现,
+        // 最后一跳不该再点: 链尾可能挂着共享索, 点了会被接走。所以预算只算到
+        // 「到达倒数第二根塔」为止 —— 连跳最远只能停在那里, 之后由最后一跳自己收尾。
+        if (hop + 2 < chain.towers.size()) {
+            const size_t penultimate = chain.towers.size() - 2;
+            double span_px = 0.0;
+            for (size_t i = hop + 1; i < penultimate; ++i) {
+                span_px += std::hypot(chain.towers[i + 1].px_x - chain.towers[i].px_x, chain.towers[i + 1].px_y - chain.towers[i].px_y);
+            }
+            plan.tap_deadline_ms =
+                static_cast<int32_t>(span_px / kZiplineRideSpeedPxPerSec * 1000.0) + kZiplineNextHopTailGuardMs;
+        }
         // 链上其余塔都算"可能落到的架子": 落错时能立刻认出落在哪一根,
         // 而不是当成一根没见过的野架子
         for (size_t other = 0; other < chain.towers.size(); ++other) {

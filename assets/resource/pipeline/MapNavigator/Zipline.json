@@ -206,6 +206,29 @@
         "post_delay": 0,
         "rate_limit": 0
     },
+    "MapNavigatorZiplineNextHop": {
+        "desc": "滑行途中识别右下角的「直接前往下一连接点」提示。按钮本身是半透明圆盘压在变化的场景上，模板匹配不稳；认它下方那行字更可靠。roi 基于 1280x720 基准帧，取自实测文字边界 x=1020..1178、y=618..634，上下各留余量以避开上方分隔线与圆形按钮。",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1012,
+                    610,
+                    174,
+                    30
+                ],
+                "expected": [
+                    "直接前往下一连接点",
+                    "直接前往",
+                    "下一连接点",
+                    "连接点"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
     "MapNavigatorZiplinePitchReset": {
         "desc": "首次上索后通过相对鼠标移动将镜头拉到俯仰上限，以天空方向作为固定基准；dy 由 MapNavigator 按分辨率覆盖",
         "recognition": "DirectHit",

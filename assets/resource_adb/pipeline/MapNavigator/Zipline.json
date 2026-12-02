@@ -1,4 +1,23 @@
 {
+    "MapNavigatorZiplineNextHop": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    1010,
+                    608,
+                    180,
+                    32
+                ],
+                "expected": [
+                    "直接前往下一连接点",
+                    "直接前往",
+                    "下一连接点",
+                    "连接点"
+                ]
+            }
+        }
+    },
     "MapNavigatorZiplineMountScan": {
         "recognition": {
             "type": "TemplateMatch",

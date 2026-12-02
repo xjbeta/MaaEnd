@@ -481,6 +481,16 @@ StageResult on_unknown(ZiplineRide* ride, ZiplineIo* io, std::chrono::steady_clo
 StageResult classify(ZiplineRide* ride, ZiplineIo* io, std::chrono::steady_clock::time_point now)
 {
     enter_stage(ride, ZiplineStage::Classified, now);
+    // 落地判据用到达点, 不用抖动结束那一帧: 人落地后不再移动, 之后定位器的漂移是假的。
+    // 实测落地后 6 秒内位置被拽偏 53px, 判成落错架子白跑一趟回头重来。
+    if (ride->landing.arrival_fix) {
+        if (!ride->last_fix || distance_wu(*ride->landing.arrival_fix, *ride->last_fix) > kZiplineSettleMoveWu) {
+            LogInfo << "zipline/classified/use_arrival_fix" << VAR(ride->landing.arrival_fix->x) << VAR(ride->landing.arrival_fix->y)
+                    << VAR_AS(last_fix_ ? last_fix_->x : 0.0, ride->last_fix ? ride->last_fix->x : 0.0)
+                    << VAR_AS(last_fix_ ? last_fix_->y : 0.0, ride->last_fix ? ride->last_fix->y : 0.0);
+        }
+        ride->last_fix = ride->landing.arrival_fix;
+    }
     ZiplineNodeRef reached;
     const LandingClass landing =
         ClassifyLanding(ride->last_fix, ride->origin, ride->target, landing_candidates(*ride), ride->landing.riding_entered, &reached);
@@ -491,6 +501,20 @@ StageResult classify(ZiplineRide* ride, ZiplineIo* io, std::chrono::steady_clock
             << VAR_AS(last_fix_ ? last_fix_->x : 0.0, ride->last_fix ? ride->last_fix->x : 0.0)
             << VAR_AS(last_fix_ ? last_fix_->y : 0.0, ride->last_fix ? ride->last_fix->y : 0.0) << VAR(reached.x) << VAR(reached.y);
 
+    // 滑行途中一直点「直接前往下一连接点」会越过中间塔, 直接连到更后面甚至链尾。
+    // 落在链尾说明滑索到头了: 按这一跳完成处理, 后面走链尾原有的下索 + 交货流程。
+    // 落在链中间的塔则不动, 照旧判 AtOther 走重试(重新找滑索瞄准出发)。
+    if (ride->plan.chain_tail && landing != LandingClass::AtTarget && landing != LandingClass::Unknown && ride->last_fix
+        && SameTower(reached, *ride->plan.chain_tail)) {
+        LogInfo << "zipline/classified/chain_tail" << VAR(reached.x) << VAR(reached.y)
+                << VAR_AS(StageElapsedMs(now), stage_elapsed_ms(*ride, now));
+        commit_record(ride, HopOutcome::Completed, now);
+        const HopCompleted done { .at = *ride->last_fix, .still_on_tower = false, .reached_chain_tail = true };
+        if (ride->plan.exit_aim) {
+            return start_exit_aim(ride, done, now);
+        }
+        return start_dismount(ride, io, StageResult { .kind = StageResultKind::HopCompleted, .hop_completed = done }, now);
+    }
     switch (landing) {
     case LandingClass::AtTarget:
         return on_at_target(ride, io, now);
@@ -731,15 +755,49 @@ StageResult tick_riding(ZiplineRide* ride, ZiplineIo* io, const ZiplineObservati
         ZiplineIoResetTracking(io);
         return {};
     }
+    // 到站优先: 这一帧有定位说明人已经落到架子上, 不能再点。否则人站在链尾,
+    // 点下去可能被挂在那里的共享索接走(实测会滑过头再滑回来)。
     if (obs.fix) {
         ride->last_fix = obs.fix;
+        // 这一帧就是落地位置: 小地图刚回来, 人从架子上停下, 之后不会再移动
+        ride->landing.arrival_fix = obs.fix;
         ride->landing.settle_hits = 0;
         LogInfo << "zipline/riding/fix_back" << VAR(obs.fix->x) << VAR(obs.fix->y)
                 << VAR_AS(StageElapsedMs(now), stage_elapsed_ms(*ride, now));
         enter_stage(ride, ZiplineStage::Landed, now);
         return {};
     }
-    if (stage_elapsed_ms(*ride, now) > kZiplineRideTimeoutMs) {
+    // 连点「直接前往下一连接点」: 先认出这只按钮再点, 不盲点。
+    // 按钮在接近下一根塔约 30m 处出现, 这段路约 2 秒, 足够一次识别加一次点击。
+    //
+    // 门禁一: chain_continues 只在「这一跳属于多段滑索且后面还有一段」时为真, 它由本 fork
+    // 的链模块(塔数据与跨度都过门禁)和上游 navmesh 规划器设置, 野索的单跳不置位。
+    // 门禁二: tap_deadline_ms 是算出来的「到达倒数第二根塔」时刻。最后一跳不点 ——
+    // 链尾可能挂着共享索, 点了会被接走。
+    const int32_t elapsed_ms = stage_elapsed_ms(*ride, now);
+    const bool chain_has_next_hop = ride->plan.chain_continues && !ride->returning;
+    const bool within_budget = ride->plan.tap_deadline_ms > 0 && elapsed_ms <= ride->plan.tap_deadline_ms;
+    const bool probe_due = !ride->next_hop_probed_at || ElapsedMs(*ride->next_hop_probed_at, now) >= kZiplineNextHopProbeMs;
+    if (chain_has_next_hop && within_budget && probe_due) {
+        ride->next_hop_probed_at = now;
+        const auto probe_started = std::chrono::steady_clock::now();
+        const std::optional<bool> seen = ZiplineIoNextHopPrompt(io);
+        const int32_t probe_ms = static_cast<int32_t>(ElapsedMs(probe_started, std::chrono::steady_clock::now()));
+        const bool hit = seen.value_or(false);
+        if (hit != ride->next_hop_seen) {
+            ride->next_hop_seen = hit;
+            LogInfo << "zipline/riding/next_hop_probe" << VAR_AS(hit_, hit) << VAR_AS(recognition_ok_, seen.has_value())
+                    << VAR(probe_ms) << VAR_AS(StageElapsedMs(now), elapsed_ms);
+        }
+        const bool click_due = hit
+                               && (!ride->next_hop_tapped_at || ElapsedMs(*ride->next_hop_tapped_at, now) >= kZiplineNextHopClickGapMs);
+        if (click_due) {
+            ride->next_hop_tapped_at = now;
+            ZiplineIoFireLaunch(io);
+            LogInfo << "zipline/riding/next_hop_tap" << VAR_AS(StageElapsedMs(now), elapsed_ms) << VAR(probe_ms);
+        }
+    }
+    if (elapsed_ms > kZiplineRideTimeoutMs) {
         LogWarn << "zipline/riding/timeout" << VAR(kZiplineRideTimeoutMs);
         return classify(ride, io, now);
     }
@@ -999,6 +1057,9 @@ void ResetZiplineHop(ZiplineRide* ride)
     ride->parked_on.reset();
     ride->last_fix.reset();
     ride->landing = {};
+    ride->next_hop_tapped_at.reset();
+    ride->next_hop_probed_at.reset();
+    ride->next_hop_seen = false;
     ride->aim = {};
     ride->exit_aim = {};
     ride->exit_aim_budget_ms = 0;
@@ -1051,7 +1112,8 @@ void BeginZiplineHop(ZiplineRide* ride, const ZiplineHopPlan& plan, std::chrono:
             << VAR_AS(plan_.landing.x, ride->plan.landing.x) << VAR_AS(plan_.landing.y, ride->plan.landing.y)
             << VAR_AS(plan_.planned_elevation_deg, ride->plan.planned_elevation_deg)
             << VAR_AS(plan_.siblings.size(), ride->plan.siblings.size()) << VAR_AS(aim_bias_deg_, ride->aim_bias_deg)
-            << VAR_AS(plan_.chain_continues, ride->plan.chain_continues) << VAR(standing);
+            << VAR_AS(plan_.chain_continues, ride->plan.chain_continues) << VAR_AS(plan_.tap_deadline_ms, ride->plan.tap_deadline_ms)
+            << VAR(standing);
     enter_stage(ride, standing ? ZiplineStage::OnTower : ZiplineStage::Mounting, now);
 }
 

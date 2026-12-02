@@ -257,6 +257,15 @@ constexpr double kZiplineLandingBandWu = 6.0;
 constexpr double kZiplineLandingHintRadiusWu = 24.0;
 constexpr int32_t kZiplineRideRetryIntervalMs = 150;
 constexpr int32_t kZiplineRideTimeoutMs = 30000;
+// 识别「直接前往下一连接点」的节拍。用定位那一帧已经缓存的画面, 不再额外发截图。
+constexpr int32_t kZiplineNextHopProbeMs = 300;
+// 按钮停留期间不重复点
+constexpr int32_t kZiplineNextHopClickGapMs = 700;
+// 实测滑行速度(5 跳样点 11.0~12.0 px/s)。算连点预算时故意取快一点,
+// 让截止时刻落在「接近下一根塔」的窗口内, 又不会踏进最后一跳。
+constexpr double kZiplineRideSpeedPxPerSec = 13.0;
+// 在算出的时刻后再放宽一点, 好接上最后一次连跳, 但不进最后一跳
+constexpr int32_t kZiplineNextHopTailGuardMs = 300;
 // 起滑后连续这么多帧定位不到算已滑出, 滑行中小地图整个隐藏
 constexpr int32_t kZiplineRideLostFixes = 3;
 // 起滑后等这么久再开始量位移
@@ -364,6 +373,8 @@ constexpr const char* kZiplineOnGroundEntryNode = "MapNavigatorZiplineOnGroundSt
 constexpr const char* kZiplineOnGroundNode = "MapNavigatorZiplineOnGround";
 constexpr const char* kZiplineOnTowerHintEntryNode = "MapNavigatorZiplineOnTowerHintStart";
 constexpr const char* kZiplineOnTowerHintNode = "MapNavigatorZiplineOnTowerHint";
+// 滑行中右下角的「直接前往下一连接点」提示
+constexpr const char* kZiplineNextHopNode = "MapNavigatorZiplineNextHop";
 constexpr int32_t kPromptPostSleepMs = 80;
 
 constexpr int32_t kPipelineRoiBaseWidth = 1280;

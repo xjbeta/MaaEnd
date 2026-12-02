@@ -48,6 +48,13 @@ struct ZiplineHopPlan
     // 第一个就是航点本身的落脚点, 只有链首那一跳有
     std::vector<ZiplineMountSpot> mount_spots;
     bool chain_continues = false;
+    // 连点「直接前往下一连接点」的截止时刻(从进入 riding 算)。链尾可能挂着共享索,
+    // 最后一跳再点会被接走, 所以算到「到达倒数第二根塔」为止。0 表示不连点。
+    int32_t tap_deadline_ms = 0;
+    // 这一跳所属链的最后一根塔。滑行途中点了「直接前往下一连接点」时人会越过中间塔
+    // 直接连到更后面, 认出落在链尾就说明滑索到头了, 直接下索交货, 不再重试。
+    // 只有本 fork 的链模块会填它; 上游自己规划的多段滑索留空, 保持原有行为。
+    std::optional<ZiplineNodeRef> chain_tail;
     // 只有链尾那一跳有值
     std::optional<ZiplineMountSpot> exit_aim;
 };
@@ -150,6 +157,8 @@ struct HopCompleted
 {
     NaviPosition at;
     bool still_on_tower = false;
+    // 连跳直接到了链尾: 剩下的滑索航点都不必再走, 由 finish_hop 一次消费掉
+    bool reached_chain_tail = false;
 };
 
 struct ChainAbandoned

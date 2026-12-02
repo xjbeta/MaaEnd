@@ -1,6 +1,5 @@
 #include "zipline_action.h"
 
-#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <optional>
@@ -23,6 +22,7 @@
 #include "../sensing/maa_task.h"
 #include "../sensing/position_provider.h"
 #include "../state_machine/navigation_state_machine.h"
+#include "../../utils.h"
 #include "zipline_ride_machine.h"
 
 namespace mapnavigator
@@ -179,6 +179,25 @@ bool ZiplineIoPressMount(ZiplineIo* io)
     return press_mount_prompt(io->nav->maa_context);
 }
 
+// 「直接前往下一连接点」是半透明按钮压在变化的场景上, 模板匹配不稳; 认它下方那行
+// 文字才可靠。用定位那一帧已缓存的画面, 不额外发截图, 也就不会多占一次控制器 IPC。
+std::optional<bool> ZiplineIoNextHopPrompt(ZiplineIo* io)
+{
+    MaaController* controller = io->nav->position_provider != nullptr ? io->nav->position_provider->controller : nullptr;
+    if (controller == nullptr || io->nav->maa_context == nullptr) {
+        return std::nullopt;
+    }
+    ScopedImageBuffer image;
+    if (!MaaControllerCachedImage(controller, image.Get()) || MaaImageBufferIsEmpty(image.Get())) {
+        return std::nullopt;
+    }
+    NodeSighting sighting {};
+    if (!RunRecognitionNode(io->nav->maa_context, kZiplineNextHopNode, "{}", image.Get(), &sighting)) {
+        return std::nullopt;
+    }
+    return sighting.hit;
+}
+
 void ZiplineIoFireLaunch(ZiplineIo* io)
 {
     HoldPosition(io->nav->motion_controller);
@@ -272,6 +291,16 @@ Result finish_hop(Navigator* nav, const HopCompleted& done)
     NoteCanonicalFinalGoalConsumed(nav->session, CurrentAbsoluteNodeIndex(*nav->session), done.at, "zipline_ride_complete");
     NoteInteraction(nav->session);
     LeaveCurrentWaypoint(nav->session, ActionType::ZIPLINE, "zipline_ride_complete");
+    // 连跳直接到了链尾: 链上剩下的滑索航点都已被这一趟越过, 一并消费掉,
+    // 否则会从当前索引重新规划, 把人又送回刚滑过的那几段。
+    if (done.reached_chain_tail) {
+        size_t dropped = 0;
+        while (HasCurrentWaypoint(*nav->session) && CurrentWaypoint(*nav->session).action == ActionType::ZIPLINE) {
+            LeaveCurrentWaypoint(nav->session, ActionType::ZIPLINE, "zipline_chain_tail_skipped");
+            ++dropped;
+        }
+        LogInfo << "Action: ZIPLINE chain tail reached in one ride; consumed remaining hops." << VAR(dropped);
+    }
     ResetOnWaypointAdvance(&nav->runtime_state);
     LogInfo << "Action: ZIPLINE ride landed." << VAR(done.at.x) << VAR(done.at.y) << VAR(done.still_on_tower);
     if (!done.at.zone_id.empty()) {
