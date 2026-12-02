@@ -20,8 +20,7 @@ OutpostTradingSchedule ──命中星期──> OutpostTradingMain
   │    ├─ InitializeReserveSession → RegisterReserveRule1..6   重置并注册保留规则（空槽位 no-op）
   │    ├─ InitializeOperatorSession → RegisterLocation × 6     重置干员会话并注册启用据点
   │    ├─ ConfigurePrioritySession                             优先售卖总开关/严格模式
-  │    ├─ ConfigureSelectionStrategy                           选品策略（稀有度/单价/库存）
-  │    └─ ConfigureMinimumPrice                                最低售卖单价（对所有策略生效）
+  │    └─ ConfigureSelectionStrategy                           选品策略（稀有度/单价/库存）
   └─ OutpostTradingLoop                       按新地区优先遍历：武陵 → 四号谷地 → OutpostTradingTaskEnd
 
 每个地区（OutpostTrading{Region} → OutpostTrading{Region}Sell）
@@ -59,7 +58,7 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 
 > [!IMPORTANT]
 >
-> `InitializeReserveSession` 必须排在三个 `Configure*` 之前：其 `reset` 会连带重置整个优先售卖会话（总开关、严格模式、选品策略、最低单价），顺序颠倒会吞掉配置。`InitializeOperatorSession` 与货品会话完全独立，位置可自由调整。
+> `InitializeReserveSession` 必须排在两个 `Configure*` 之前：其 `reset` 会连带重置整个优先售卖会话（总开关、严格模式、选品策略），顺序颠倒会吞掉配置。`InitializeOperatorSession` 与货品会话完全独立，位置可自由调整。
 
 ## 自动售卖规则（Go `goods/`）
 
@@ -71,11 +70,11 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 | 单价优先 | 单价降序 → 稀有度降序 → 稳定序 | 同上 |
 | 库存优先 | 仓储数量降序 → 单价 → 稀有度 → 稳定序 | 要求库存已识别 |
 
-最低售卖单价（任务选项 `SellProductStockMinimumUnitPrice`，默认 10）对**所有**策略生效：单价低于门槛的货品不会被选择，运行时计划里单独列为「低于最低单价排除」。优先货品是用户明确指定的，不受这条限制。
+最低售卖单价的界面选项与流水线节点已移除（`SellProductStockMinimumUnitPrice` / `OutpostTradingConfigureMinimumPrice`），低价值货改由售卖白名单的可选列表把关，单选品策略不再按单价过滤。Go 侧 `configure_minimum_price` 操作与 schema 仍保留，保证上游同步不冲突；不传该操作时单价门槛为 0（不过滤）。
 
 ### 选品识别（`OutpostTradingPriorityItem` 自定义识别器）
 
-- 只扫第一页，不为读第二页低等级商品滑动列表。
+- 只扫第一页，不为读第二页低等级商品滑动列表。货品列表按价值/等级排序，屏外剩下的基本是低价值商品，正常配置下不会被选中，因此这里不补滚动扫描；代价是屏外格子一律记为「库存未知」，库存策略会直接排除它们——若将来需要卖屏外货品，才需要补「滚动 + 第二轮扫描合并」。
 - 用详情图标模板锚定完整格子再 OCR 商品名；格子的名称/库存/点击相对区域由 Win32、ADB 两套 Pipeline 以 `stock_*_offset` 传入，Go 不硬编码平台坐标。
 - 名称数 < 图标数视为 OCR 漏识 → 保持画面重新识别，不做选择；底部半截格子记录为「库存未知」。
 - 先排除：零库存、已尝试、已缺货、永不售卖、已达保留量。
@@ -101,6 +100,14 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 - 活动物品按活动额度整批卖出，保留规则对其无效，因此槽位选项只列非活动物品；优先售卖选项不受影响。
 - 「保留指定数量」用 BetterSliding `ReverseTarget` 只卖超出部分；单次交易达到保留量、或库存本就不高于保留量，都会 `satisfy` 标记本次任务已满足，后续据点选品直接跳过。
 - 「永不售卖」在选品识别阶段排除，不切货品、不记缺货。
+
+### 售卖白名单（地区级，与优先售卖互斥）
+
+- 任务选项 `SellProductEvenSellRules` 是总开关，开启后每个地区各有一个多选清单 `SellProduct<地区>EvenSellItems`，选项取该地区可售物品，可勾选多种。生成器只列单价 ≥ `EVEN_SELL_MIN_UNIT_PRICE`（10）的物品，低价值货（息壤、赤铜零件等）不进可选列表。
+- 与「启用优先售卖」互斥：启用白名单时会把优先售卖会话 `enabled` 覆盖为 `false`；保留规则（含永不售卖）照常生效。
+- 白名单只收窄「卖哪些」：选品策略、优先槽位、据点内换货全部沿用原有设定，不做任何覆盖。低价值物品直接不进可选列表，也不需要再配单价门槛（该选项已移除）。
+- 任务选项里白名单排在选品策略之后、优先售卖之前。
+- 代码上就是 `selectGoodsTarget` 的候选集合多一道白名单过滤（`policy.EvenSell` 非空时生效），`BuildLocationPlan` 的计划展示同样只列勾选物品，排序仍按当前策略。
 
 ### 缺货
 
@@ -145,9 +152,19 @@ OutpostTradingSellLoop（不限次数，每轮先查调度券）
 ## 运行期提示
 
 - 复用干员快照时输出该账号 `updated_at` 的本地时间。
-- 进据点后输出：售卖/售后干员目标、货品计划（静态策略列出顺序、库存策略提示扫描后决定）、缺货/已达保留量/永不售卖/低于最低单价的排除项与适用保留规则。
+- 进据点后输出：售卖/售后干员目标、货品计划（静态策略列出顺序、库存策略提示扫描后决定）、缺货/已达保留量/永不售卖的排除项与适用保留规则。
 - 之后输出干员沿用/切换结果、交易完成、缺货、保留达成、冲突重规划、扫描失败等动态状态。
 - 文本均跟随客户端语言：Pipeline `focus` 用 interface i18n，Go 输出用 go-service i18n。
+
+### 已知误读：日志里的「本次交易份数」（只记录，不修）
+
+`OutpostTradingCheckQTYInCurrentTradeText` 的 ROI（`948,482,255,106`）同时含标签和数值，OCR 会把标签读成「本次交易份数1」，成交后读成 0；**这不是成交份数**，1 是标签行里混进来的字符。
+
+- 真实成交数在同一个 ROI 里是独立数值框（如 `10035`、`5812`），`BetterSliding` 通过 `SliderQuantity` 读取并使用，滑条行为不受影响。
+- `BetterSlidingGetAvailableQuantity` 读到的是该货品的仓库总量，不是成交数，两者别混。
+- 倒推校验：滑条份数 × `assets/data/OutpostTrading/selection_data.json` 的单价 ≈ 本轮收益；再用同一货品的仓库总量差值交叉核对。实测谷地两段差值 4761 / 6355，对滑条 4771 / 6356，误差 ≤10。
+- 2026-12-03 一轮实测（谷地白名单 2 项、武陵 4 项）：6 个据点合计约 264 万调度券；天王坪卖完 10035 件赫铜零件后据点券只剩 39，日志里的「券只剩 39」是卖完的余量，不是开局余额。
+- 影响仅限展示与排查判断，不影响选品、滑条与成交，因此不修。
 
 ## 生成器与维护
 
