@@ -24,6 +24,7 @@
 #include "MapLocator/MapLocateAction.h"
 #include "MapNavigator/MapNavigator.h"
 #include "MapNavigator/MapNavmeshQuery.h"
+#include "MapNavigator/chain/zipline_chain_action.h"
 #include "RealTimeTask/RealTimeTaskAction.h"
 #include "Test/test.h"
 #include "WorldMap/WorldMapFind.h"
@@ -156,6 +157,8 @@ int main(int argc, char** argv)
     MaaAgentServerRegisterCustomRecognition("IconRecognition", iconrecognition::IconRecognitionRun, nullptr);
     MaaAgentServerRegisterCustomRecognition("MapFind", worldmap::MapFindRun, nullptr);
     MaaAgentServerRegisterCustomAction("MapNavigateAction", mapnavigator::MapNavigateActionRun, nullptr);
+    // fork 本地: 按预制滑索链行走, 上游不接受边表所以不进上游文件
+    MaaAgentServerRegisterCustomAction("ZiplineChainAction", mapnavigator::chain::ZiplineChainActionRun, nullptr);
     MaaAgentServerRegisterCustomAction("RealTimeTaskAction", realtimetask::RealTimeTaskActionRun, nullptr);
 #if defined(MAAEND_HAVE_WEBVIEW2) || defined(MAAEND_HAVE_WEBKIT)
     // 导入要开一个内嵌浏览器让用户自己登录, 而这个控件只有 Windows 和 macOS 有实现,
