@@ -116,6 +116,7 @@
                 "WebEvent202605Action",
                 "WorldToolSprayScanAction",
                 "ZiplineImport",
+                "ZiplineChainAction",
                 "autoEcoFarmInterruptibleSleep",
                 "autoEcoFarmOverrideTargetTemplate",
                 "autoEcoFarmResetSwipeState"
@@ -508,6 +509,60 @@
                         }
                     }
                 }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "custom_action": {"const": "ZiplineChainAction"}
+                },
+                "required": ["custom_action"]
+            },
+            "then": {
+                "properties": {
+                    "custom_action_param": {
+                        "type": "object",
+                        "required": ["map_id"],
+                        "properties": {
+                            "map_id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "地图标识，必须与 Ziplines.json 里的 map_id 一致，例如 map02。"
+                            },
+                            "path": {
+                                "type": "array",
+                                "description": "目的地路线，与 MapNavigateAction 同格式。第一个 NAVMESH 是链首锚点，最后一个 INTERACT 是交货点，中间会被换成预制滑索链。"
+                            },
+                            "chain_id": {
+                                "type": "string",
+                                "description": "可选。直接指定 zipline_chains.json 里的链 id，跳过两端锚点反查。"
+                            },
+                            "heading_source": {
+                                "type": "string",
+                                "enum": ["character", "camera"],
+                                "default": "character"
+                            },
+                            "zip": {
+                                "type": "boolean",
+                                "description": "保留字段。本动作自己铺滑索航点，会强制关掉上游的滑索规划。"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "custom_action": {"const": "OutpostTradingLocationPlan"}
+                },
+                "required": ["custom_action"]
+            },
+            "then": {
+                "properties": {
+                    "custom_action_param": {"$ref": "./components/outpost_trading.schema.json#/$defs/LocationPlanParam"}
+                },
+                "required": ["custom_action_param"]
             }
         },
         {

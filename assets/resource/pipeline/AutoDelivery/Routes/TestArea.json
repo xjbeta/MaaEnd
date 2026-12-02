@@ -309,8 +309,9 @@
         "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往赵昭，允许使用滑索(deliver_target_map02_lv005_01)",
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "MapNavigateAction",
+        "custom_action": "ZiplineChainAction",
         "custom_action_param": {
+            "map_id": "map02",
             "path": [
                 {
                     "action": "ZONE",
@@ -665,8 +666,9 @@
         "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往阿禾，允许使用滑索(deliver_target_map02_lv005_03)",
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "MapNavigateAction",
+        "custom_action": "ZiplineChainAction",
         "custom_action_param": {
+            "map_id": "map02",
             "path": [
                 {
                     "action": "ZONE",
