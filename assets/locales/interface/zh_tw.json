@@ -3086,6 +3086,8 @@
     "task.WorldTool.focus.fill_water": "前往方興衢水池裝清水",
     "task.WorldTool.focus.no_iron_bottle": "四號谷地倉庫裡找不到空藍鐵瓶",
     "task.WorldTool.focus.take_iron_bottle": "從四號谷地倉庫取空藍鐵瓶",
+    "task.ZiplineChainProbe.description": "只跑滑索鏈並確認終點，不接單不取貨不交貨。兩條線各 3 次，用於遊戲內送貨次數用完時收資料。",
+    "task.ZiplineChainProbe.label": "🧪滑索鏈終點驗證",
     "task.ZiplineImport.description": "從官方地圖登入並匯入目前帳號的滑索座標，供尋路使用。\n**匯入一次長期有效，僅初次使用，或帳號滑索有變化時再執行。**",
     "task.ZiplineImport.label": "🚡匯入/更新滑索座標",
     "weapon.wpn_claym_0003": "★4 工業零點一",
