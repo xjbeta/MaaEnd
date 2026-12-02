@@ -120,8 +120,6 @@ struct ZiplineRide
     // 上次识别这只按钮的时刻与结果, 只在结果变化时打日志
     std::optional<std::chrono::steady_clock::time_point> next_hop_probed_at;
     bool next_hop_seen = false;
-    // 调试截图配额, 每跳重置。按钮一闪一灭会反复触发, 不设上限会把图堆成山。
-    int debug_hit_captures = 0;
 
     // 预设链的执行结果, 由 StartZiplineHop 从 Navigator 注入。为空表示这一跳不是
     // 我们铺的链(上游自动规划), 任何链状态都不记。

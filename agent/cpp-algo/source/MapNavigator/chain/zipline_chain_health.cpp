@@ -21,7 +21,6 @@ namespace
 
 // 只在本进程内缓存一份。链数量很少(个位数), 不值得做增量写。
 std::map<std::string, ChainHealth> g_health;
-bool g_loaded = false;
 
 constexpr const char* kStateFileName = "zipline_chains_state.json";
 
@@ -47,7 +46,6 @@ bool ChainUsable(const ChainHealth& health)
 void LoadChainHealth(std::string* error)
 {
     g_health.clear();
-    g_loaded = true;
 
     const std::filesystem::path path = state_path();
     std::error_code ec;
