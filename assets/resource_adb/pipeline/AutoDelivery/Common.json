@@ -84,6 +84,131 @@
             ]
         }
     },
+    // 上游只进任务界面、不切分类，列表默认停在「进行中」（ALL）：主线任务排在送货任务前面，
+    // 列表一屏装不下时送货任务根本进不了扫描范围。这里先点左侧第 6 个图标切到「委派任务」
+    // （游戏内也叫「次要」，送货任务属于这一类），把主线/支线全筛掉再扫列表。
+    "AutoDeliveryOpenDeliveryMission": {
+        "desc": "进入任务界面，先切到「委派任务」分类，再选中送货任务",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterMenuMission",
+                "AutoDeliveryEnsureCommissionMissionTab",
+                "AutoDeliverySelectDeliveryMissionFromList"
+            ],
+            "continue": false,
+            "strict": true
+        },
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "AutoDeliveryEnterCommissionMissionTab": {
+        "desc": "任务界面左侧竖排图标栏点「委派任务」（次要）分类，先筛掉主线等其它分类",
+        "recognition": "And",
+        "all_of": [
+            "InMenuMission"
+        ],
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                470,
+                100,
+                110
+            ]
+        },
+        "pre_delay": 0,
+        "action": "Click",
+        "target": [
+            43,
+            533
+        ],
+        "post_delay": 0,
+        "timeout": 3000,
+        "rate_limit": 0,
+        "next": [
+            "AutoDeliveryCheckCommissionMissionTabHeader"
+        ],
+        "on_error": [
+            "AutoDeliverySkipCommissionMissionTab"
+        ]
+    },
+    "AutoDeliveryCommissionMissionTabSelected": {
+        "desc": "确认左侧竖排第 6 个图标已是黄色高亮的选中态",
+        "recognition": "ColorMatch",
+        "roi": [
+            20,
+            514,
+            46,
+            41
+        ],
+        "method": 40,
+        "lower": [
+            22,
+            180,
+            180
+        ],
+        "upper": [
+            32,
+            255,
+            255
+        ],
+        "count": 400,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "AutoDeliveryCheckCommissionMissionTabHeader": {
+        "desc": "确认顶部固定标题已从「进行中」变成「委派任务」，即分类切换已生效",
+        "recognition": "OCR",
+        "roi": [
+            485,
+            55,
+            75,
+            23
+        ],
+        "expected": [
+            "委派任务",
+            "委派任務"
+        ],
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                485,
+                55,
+                75,
+                23
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    // 分类没切过去时的兜底：记一笔就走，让后面的列表扫描按当前画面继续，
+    // 行为退化成上游原样，不因为筛选失败把整单打断。
+    "AutoDeliverySkipCommissionMissionTab": {
+        "desc": "分类切换未生效，跳过筛选继续扫列表",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "AutoDeliveryEnsureCommissionMissionTab": {
+        "desc": "确保任务列表已按「委派任务」分类筛选：已选中则跳过点击，未选中则点左侧图标",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "timeout": 5000,
+        "rate_limit": 0,
+        "next": [
+            "AutoDeliveryCommissionMissionTabSelected",
+            "AutoDeliveryEnterCommissionMissionTab"
+        ],
+        "on_error": [
+            "AutoDeliverySkipCommissionMissionTab"
+        ]
+    },
     "AutoDeliveryScrollMissionList": {
         "post_wait_freezes": {
             "time": 300,
