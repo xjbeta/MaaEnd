@@ -405,7 +405,7 @@ func swipe(ctrl *maa.Controller, fingerDx, fingerDy int) bool {
 	const contact = 0
 	const pressure = 1
 
-	if job := ctrl.PostTouchDown(contact, int32(x1), int32(y1), pressure); job == nil || !job.Wait().Success() {
+	if job, err := ctrl.PostTouchDown(contact, int32(x1), int32(y1), pressure); err != nil || job == nil || !job.Wait().Success() {
 		log.Error().
 			Str("component", componentName).
 			Int("x", x1).Int("y", y1).
@@ -419,13 +419,15 @@ func swipe(ctrl *maa.Controller, fingerDx, fingerDy int) bool {
 	for i := 1; i <= swipeSteps; i++ {
 		x := x1 + (x2-x1)*i/swipeSteps
 		y := y1 + (y2-y1)*i/swipeSteps
-		if job := ctrl.PostTouchMove(contact, int32(x), int32(y), pressure); job == nil || !job.Wait().Success() {
+		if job, err := ctrl.PostTouchMove(contact, int32(x), int32(y), pressure); err != nil || job == nil || !job.Wait().Success() {
 			log.Error().
 				Str("component", componentName).
 				Int("step", i).Int("x", x).Int("y", y).
 				Msg("touch move failed")
 			// 抬起手指，避免留下按住状态
-			ctrl.PostTouchUp(contact).Wait()
+			if upJob, upErr := ctrl.PostTouchUp(contact); upErr == nil && upJob != nil {
+				upJob.Wait()
+			}
 			return false
 		}
 		time.Sleep(swipeStepMs * time.Millisecond)
@@ -433,7 +435,7 @@ func swipe(ctrl *maa.Controller, fingerDx, fingerDy int) bool {
 
 	// 抬起前停一下，避免被当成甩动（fling）而带出惯性
 	time.Sleep(swipeEndHoldMs * time.Millisecond)
-	if job := ctrl.PostTouchUp(contact); job == nil || !job.Wait().Success() {
+	if job, err := ctrl.PostTouchUp(contact); err != nil || job == nil || !job.Wait().Success() {
 		log.Error().Str("component", componentName).Msg("touch up failed")
 		return false
 	}
@@ -442,9 +444,9 @@ func swipe(ctrl *maa.Controller, fingerDx, fingerDy int) bool {
 
 // grab 截一屏并返回整屏 RGBA 与安全区灰度，不落盘。
 func grab(ctrl *maa.Controller) (*image.RGBA, []uint8, bool) {
-	job := ctrl.PostScreencap()
-	if job == nil || !job.Wait().Success() {
-		log.Error().Str("component", componentName).Msg("screencap failed")
+	job, err := ctrl.PostScreencap()
+	if err != nil || job == nil || !job.Wait().Success() {
+		log.Error().Err(err).Str("component", componentName).Msg("screencap failed")
 		return nil, nil, false
 	}
 	img, err := ctrl.CacheImage()
