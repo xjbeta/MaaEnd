@@ -1,5 +1,6 @@
 #include "zipline_action.h"
 
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <optional>
@@ -7,9 +8,12 @@
 #include <vector>
 
 #include <MaaFramework/MaaAPI.h>
+#include <MaaUtils/ImageIo.h>
 #include <MaaUtils/Logger.h>
 #include <meojson/json.hpp>
 
+#include "../../Common/paths.h"
+#include "../../utils.h"
 #include "../Backend/backend.h"
 #include "../control/camera_pitch.h"
 #include "../control/motion_controller.h"
@@ -22,7 +26,6 @@
 #include "../sensing/maa_task.h"
 #include "../sensing/position_provider.h"
 #include "../state_machine/navigation_state_machine.h"
-#include "../../utils.h"
 #include "zipline_ride_machine.h"
 
 namespace mapnavigator
@@ -73,6 +76,50 @@ std::vector<maplocator::SearchHint> landing_hints(Navigator* nav, const std::vec
         }
     }
     return hints;
+}
+
+// 调试截图: 把当前这一帧存到 debug/record/zipline/, 文件名带标签和毫秒序号。
+//
+// 只在 NaviParam::debug_capture 为真时落盘, 也就是只有链验证任务会开。理由是写盘是同步 IO,
+// 落在导航线程上, 平时开着会把滑行节拍拖慢。
+//
+// 数量靠调用点控制, 不靠这里限流: 每个标签在一次导航里最多打几张由调用方决定,
+// 所以这里不做目录裁剪, 免得删掉别人要的样本。
+void capture_frame_best_effort(Navigator* nav, const char* tag)
+{
+    if (nav == nullptr || nav->param == nullptr || !nav->param->debug_capture) {
+        return;
+    }
+    MaaController* controller = nav->position_provider != nullptr ? nav->position_provider->controller : nullptr;
+    if (controller == nullptr) {
+        return;
+    }
+    try {
+        ScopedImageBuffer image;
+        if (!MaaControllerCachedImage(controller, image.Get()) || MaaImageBufferIsEmpty(image.Get())) {
+            return;
+        }
+        static std::atomic<uint32_t> sequence = 0;
+        const auto now = std::chrono::system_clock::now();
+        const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+        const auto dir = common::UserDataPath("debug/record/zipline");
+        const std::string name = std::to_string(ms) + "_" + std::to_string(sequence.fetch_add(1)) + "_" + tag;
+        const cv::Mat frame = to_mat(image.Get()).clone();
+        if (frame.empty()) {
+            return;
+        }
+        if (!MAA_NS::imwrite(dir / (name + ".png"), frame)) {
+            LogWarn << "zipline/debug_capture/write_failed" << VAR(tag) << VAR(dir);
+            return;
+        }
+        LogInfo << "zipline/debug_capture" << VAR(tag) << VAR_AS(file_, name + ".png");
+    }
+    catch (const std::exception& error) {
+        LogWarn << "zipline/debug_capture/exception" << VAR(tag) << VAR(error.what());
+    }
+    catch (...) {
+        LogWarn << "zipline/debug_capture/exception" << VAR(tag);
+    }
 }
 
 } // namespace
@@ -180,7 +227,9 @@ bool ZiplineIoPressMount(ZiplineIo* io)
 }
 
 // 「直接前往下一连接点」是半透明按钮压在变化的场景上, 模板匹配不稳; 认它下方那行
-// 文字才可靠。用定位那一帧已缓存的画面, 不额外发截图, 也就不会多占一次控制器 IPC。
+// 文字才可靠。识别本身是纯颜色(三段白像素占比, 见 MapNavigatorZiplineNextHop),
+// 不跑 OCR —— 滑行中每 300ms 探一次, OCR 一次 160ms 扛不住。
+// 用定位那一帧已缓存的画面, 不额外发截图, 也就不会多占一次控制器 IPC。
 std::optional<bool> ZiplineIoNextHopPrompt(ZiplineIo* io)
 {
     MaaController* controller = io->nav->position_provider != nullptr ? io->nav->position_provider->controller : nullptr;
@@ -202,6 +251,11 @@ void ZiplineIoFireLaunch(ZiplineIo* io)
 {
     HoldPosition(io->nav->motion_controller);
     TriggerZiplineLaunchSync(io->nav->input_backend);
+}
+
+void ZiplineIoCapture(ZiplineIo* io, const char* tag)
+{
+    capture_frame_best_effort(io != nullptr ? io->nav : nullptr, tag);
 }
 
 void ZiplineIoDismount(ZiplineIo* io)
@@ -247,6 +301,10 @@ size_t drop_zipline_chain(Navigator* nav, const char* reason)
 Result restart_after_dropped_chain(Navigator* nav, const char* reason)
 {
     Result result;
+    // 预设链失败: 本次导航不再重试它, 改由上游自己规划滑索。
+    // 链路是「预设链 → 上游瞄准发射 → 走路」, 这里负责从第一级落到第二级。
+    nav->runtime_state.preset_chain_abandoned = true;
+    LogWarn << "Action: preset zipline chain abandoned for this run; falling back to upstream zipline planning." << VAR(reason);
     nav->runtime_state.zipline_approach = {};
     ResetOnWaypointAdvance(&nav->runtime_state);
     RestartRouteTracking(&nav->runtime_state.route);
@@ -381,15 +439,24 @@ bool SkipToHopUnderfoot(Navigator* nav, const char* reason)
     const std::vector<Waypoint>& path = nav->session->current_path;
     const size_t current = nav->session->current_node_idx;
     const size_t hop = skip_continuous_run(path, current);
-    if (hop >= path.size() || path[hop].action != ActionType::ZIPLINE || !path[hop].zipline_hop
-        || !SameTower(path[hop].zipline_hop->mount, *underfoot)) {
+    // 连跳会越过几跳直接停在链上更靠后的塔, 所以要在这段连续滑索里往前找
+    // 「从脚下这根塔出发」的那一跳, 而不是只看紧邻的一跳。
+    size_t departure = hop;
+    while (departure < path.size() && path[departure].action == ActionType::ZIPLINE) {
+        if (path[departure].zipline_hop && SameTower(path[departure].zipline_hop->mount, *underfoot)) {
+            break;
+        }
+        ++departure;
+    }
+    if (departure >= path.size() || path[departure].action != ActionType::ZIPLINE || !path[departure].zipline_hop
+        || !SameTower(path[departure].zipline_hop->mount, *underfoot)) {
         return false;
     }
-    if (hop > current) {
+    if (departure > current) {
         LogInfo << "Next hop leaves from the tower underfoot; skipping the walk to its stand point." << VAR(reason) << VAR(current)
-                << VAR(hop) << VAR(underfoot->x) << VAR(underfoot->y);
+                << VAR(departure) << VAR(underfoot->x) << VAR(underfoot->y);
         NoteInteraction(nav->session);
-        LeaveWaypointsThrough(nav->session, hop - 1, reason);
+        LeaveWaypointsThrough(nav->session, departure - 1, reason);
     }
     return true;
 }

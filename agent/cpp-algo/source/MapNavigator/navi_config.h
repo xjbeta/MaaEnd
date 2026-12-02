@@ -258,14 +258,13 @@ constexpr double kZiplineLandingHintRadiusWu = 24.0;
 constexpr int32_t kZiplineRideRetryIntervalMs = 150;
 constexpr int32_t kZiplineRideTimeoutMs = 30000;
 // 识别「直接前往下一连接点」的节拍。用定位那一帧已经缓存的画面, 不再额外发截图。
+// 数白像素是毫秒级, 300ms 一次足够密集: 按钮出现到到站约 2 秒, 能抓住 5~6 次机会。
 constexpr int32_t kZiplineNextHopProbeMs = 300;
 // 按钮停留期间不重复点
 constexpr int32_t kZiplineNextHopClickGapMs = 700;
-// 实测滑行速度(5 跳样点 11.0~12.0 px/s)。算连点预算时故意取快一点,
-// 让截止时刻落在「接近下一根塔」的窗口内, 又不会踏进最后一跳。
-constexpr double kZiplineRideSpeedPxPerSec = 13.0;
-// 在算出的时刻后再放宽一点, 好接上最后一次连跳, 但不进最后一跳
-constexpr int32_t kZiplineNextHopTailGuardMs = 300;
+// 调试截图配额: 每跳最多留几张「按钮命中」的图。滑行中按钮会一闪一灭,
+// 不设上限一次导航能刷出上百张, 而看两三张就够判断识别对不对。
+constexpr int32_t kZiplineDebugHitCaptures = 2;
 // 起滑后连续这么多帧定位不到算已滑出, 滑行中小地图整个隐藏
 constexpr int32_t kZiplineRideLostFixes = 3;
 // 起滑后等这么久再开始量位移

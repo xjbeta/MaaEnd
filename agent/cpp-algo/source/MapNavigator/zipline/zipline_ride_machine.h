@@ -28,6 +28,8 @@ bool ZiplineIoLowerPitchTo(ZiplineIo* io, double elevation_deg);
 bool ZiplineIoPressMount(ZiplineIo* io);
 // 识别「直接前往下一连接点」是否在屏上。读不到帧或派发失败返回 nullopt。
 std::optional<bool> ZiplineIoNextHopPrompt(ZiplineIo* io);
+// 调试截图, 只有 NaviParam::debug_capture 为真时才落盘; 任何失败都静默跳过
+void ZiplineIoCapture(ZiplineIo* io, const char* tag);
 void ZiplineIoFireLaunch(ZiplineIo* io);
 void ZiplineIoDismount(ZiplineIo* io);
 void ZiplineIoWait(ZiplineIo* io, int32_t ms);
@@ -118,6 +120,8 @@ struct ZiplineRide
     // 上次识别这只按钮的时刻与结果, 只在结果变化时打日志
     std::optional<std::chrono::steady_clock::time_point> next_hop_probed_at;
     bool next_hop_seen = false;
+    // 调试截图配额, 每跳重置。按钮一闪一灭会反复触发, 不设上限会把图堆成山。
+    int debug_hit_captures = 0;
 
     YawAim aim;
     std::optional<int32_t> aim_budget_ms;

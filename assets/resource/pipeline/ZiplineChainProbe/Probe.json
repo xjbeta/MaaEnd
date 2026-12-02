@@ -178,6 +178,8 @@
                 }
             ],
             "zip": true,
+            // 六轮验证时留少量现场截图到 debug/record/zipline/, 平时任务不开
+            "debug_capture": true,
             "heading_source": "camera"
         },
         "post_delay": 0,
@@ -236,6 +238,8 @@
                 }
             ],
             "zip": true,
+            // 六轮验证时留少量现场截图到 debug/record/zipline/, 平时任务不开
+            "debug_capture": true,
             "heading_source": "camera"
         },
         "post_delay": 0,

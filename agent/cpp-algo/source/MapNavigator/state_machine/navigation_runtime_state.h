@@ -353,6 +353,8 @@ struct NavigationRuntimeState
     ZiplineRecoveryState zipline_recovery;
     // 账本跨越丢链和重规划, 只由 BeginNavigation 清
     ZiplineRide zipline_ride;
+    // 预设链失败过一次就永久弃用, 本次导航改走上游自动规划。只由 BeginNavigation 清。
+    bool preset_chain_abandoned = false;
     // 整趟导航有效, 只由 BeginNavigation 清
     std::vector<VirtualNoGoDisc> virtual_no_go;
     // 上次真正推进路点以来的全局重定位次数, 只由 ResetOnWaypointAdvance 和 BeginNavigation 清

@@ -1,19 +1,75 @@
 {
     "MapNavigatorZiplineNextHop": {
         "recognition": {
-            "type": "OCR",
+            "type": "And",
             "param": {
-                "roi": [
-                    1010,
-                    608,
-                    180,
-                    32
-                ],
-                "expected": [
-                    "直接前往下一连接点",
-                    "直接前往",
-                    "下一连接点",
-                    "连接点"
+                "all_of": [
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [
+                                    1019,
+                                    615,
+                                    19,
+                                    23
+                                ],
+                                "method": 6,
+                                "lower": [
+                                    195
+                                ],
+                                "upper": [
+                                    255
+                                ],
+                                "connected": false,
+                                "count": 45
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [
+                                    1055,
+                                    615,
+                                    88,
+                                    23
+                                ],
+                                "method": 6,
+                                "lower": [
+                                    195
+                                ],
+                                "upper": [
+                                    255
+                                ],
+                                "connected": false,
+                                "count": 100
+                            }
+                        }
+                    },
+                    {
+                        "recognition": {
+                            "type": "ColorMatch",
+                            "param": {
+                                "roi": [
+                                    1159,
+                                    615,
+                                    18,
+                                    23
+                                ],
+                                "method": 6,
+                                "lower": [
+                                    195
+                                ],
+                                "upper": [
+                                    255
+                                ],
+                                "connected": false,
+                                "count": 25
+                            }
+                        }
+                    }
                 ]
             }
         }
@@ -64,7 +120,6 @@
                                     58
                                 ],
                                 "expected": [
-                                    // "左右滑动屏幕选择前进目标" "向目标移动"
                                     "滑动屏幕",
                                     "选择前进",
                                     "前进目标",
@@ -85,7 +140,6 @@
                                     38
                                 ],
                                 "expected": [
-                                    // "向目标移动"
                                     "向目标",
                                     "目标移动"
                                 ],

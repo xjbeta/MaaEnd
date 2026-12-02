@@ -61,7 +61,7 @@ bool parse_param(const char* raw, ChainActionParam* out)
         // 内联路线: 参数里直接带 path, 不从别处读
         json::object route;
         route["path"] = object.at("path");
-        for (const char* key : { "zip", "heading_source", "arrival_timeout", "sprint_threshold" }) {
+        for (const char* key : { "zip", "heading_source", "arrival_timeout", "sprint_threshold", "debug_capture" }) {
             if (object.contains(key)) {
                 route[key] = object.at(key);
             }
@@ -168,17 +168,11 @@ void append_chain_hops(
         plan.chain_continues = hop + 2 < chain.towers.size();
         // 记住链尾塔: 滑行途中连跳可能越过中间塔直接到链尾, 落地时靠它判断「滑索到头了」
         plan.chain_tail = to_node_ref(chain.towers.back());
-        // 连点「直接前往下一连接点」的截止时刻。按钮在接近下一根塔约 30m 处才出现,
-        // 最后一跳不该再点: 链尾可能挂着共享索, 点了会被接走。所以预算只算到
-        // 「到达倒数第二根塔」为止 —— 连跳最远只能停在那里, 之后由最后一跳自己收尾。
-        if (hop + 2 < chain.towers.size()) {
-            const size_t penultimate = chain.towers.size() - 2;
-            double span_px = 0.0;
-            for (size_t i = hop + 1; i < penultimate; ++i) {
-                span_px += std::hypot(chain.towers[i + 1].px_x - chain.towers[i].px_x, chain.towers[i + 1].px_y - chain.towers[i].px_y);
-            }
-            plan.tap_deadline_ms =
-                static_cast<int32_t>(span_px / kZiplineRideSpeedPxPerSec * 1000.0) + kZiplineNextHopTailGuardMs;
+        // 本跳落点之后的塔。连跳会越过落点停在其中一根, 落地认出它就能接着滑。
+        // 不含链尾: 落在链尾要走 chain_tail 收尾(下索交货), 当成"站在中间塔上"
+        // 交给导航会让它发现后面没有下一跳, 直接重规划走路回起点。
+        for (size_t ahead = hop + 2; ahead + 1 < chain.towers.size(); ++ahead) {
+            plan.chain_remaining.push_back(to_node_ref(chain.towers[ahead]));
         }
         // 链上其余塔都算"可能落到的架子": 落错时能立刻认出落在哪一根,
         // 而不是当成一根没见过的野架子
@@ -187,14 +181,16 @@ void append_chain_hops(
                 plan.bystanders.push_back(to_node_ref(chain.towers[other]));
             }
         }
-        if (hop == 0) {
-            // 上索站位。架子坐标是角格锚点, 走到跟前常碰不到设备, 所以给两个候选:
-            // 架子本身, 以及作者路线里「走到链首」那一点。面板只给离身位最近的设备,
-            // 原地重按还是同一个答案, 所以换站位才有意义。
-            plan.mount_spots.push_back(ZiplineMountSpot { .x = from.px_x, .y = from.px_y });
-            if (head_stand && std::hypot(head_stand->x - from.px_x, head_stand->y - from.px_y) >= 1.0) {
-                plan.mount_spots.push_back(ZiplineMountSpot { .x = head_stand->x, .y = head_stand->y });
-            }
+        // 上索站位。架子坐标是角格锚点, 走到跟前常碰不到设备, 所以链首给两个候选:
+        // 架子本身, 以及作者路线里「走到链首」那一点。面板只给离身位最近的设备,
+        // 原地重按还是同一个答案, 所以换站位才有意义。
+        //
+        // 每一跳都要给, 不能只给链首: 连跳落在中间塔后要从脚下接着滑, 那时
+        // 上索站位是空的, AdvanceMountSpot 会一步就判 unboardable 丢掉整条链
+        // (实测 C→D 就这么退成走路)。中间塔没有作者路线参考点, 只有架子本身。
+        plan.mount_spots.push_back(ZiplineMountSpot { .x = from.px_x, .y = from.px_y });
+        if (hop == 0 && head_stand && std::hypot(head_stand->x - from.px_x, head_stand->y - from.px_y) >= 1.0) {
+            plan.mount_spots.push_back(ZiplineMountSpot { .x = head_stand->x, .y = head_stand->y });
         }
         // 只有链尾那一跳需要下索后摆朝向
         if (hop + 2 == chain.towers.size() && exit_aim) {

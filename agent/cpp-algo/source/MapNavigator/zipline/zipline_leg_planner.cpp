@@ -1134,6 +1134,12 @@ std::optional<ZiplineRoute> PlanZiplineRoute(ZiplineOutcome* outcome, const Navi
     const double baseline_length = request.baseline_cost.value_or(0.0);
     const double gain_threshold = walking_baseline_available ? baseline_length - cost.min_gain : std::numeric_limits<double>::infinity();
     if (walking_baseline_available && gain_threshold <= cost.mount_penalty) {
+        // 判据是 baseline_length - min_gain <= mount_penalty, 也就是 baseline_length <= 50
+        // (默认 min_gain 与 mount_penalty 都是 25)。打出实测值, 免得"这段路明明一百米
+        // 却判走路"只能靠猜: 是 baseline 量短了, 还是作者路线里那一段本来就只有几十米。
+        LogInfo << "ZiplineRoute: baseline too short to pay off." << VAR(baseline_length) << VAR(cost.min_gain) << VAR(cost.mount_penalty)
+                << VAR_AS(navmesh_zone, request.navmesh_zone) << VAR_AS(start_x, request.start.x) << VAR_AS(start_y, request.start.y)
+                << VAR_AS(goal_x, request.goal.x) << VAR_AS(goal_y, request.goal.y);
         return no_zipline(
             outcome,
             request,

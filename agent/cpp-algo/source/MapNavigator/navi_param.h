@@ -39,6 +39,8 @@ struct NaviParam
     std::vector<std::string> rope_interact_text;
     // 本次导航中认不出提示的升降索底端 uid, 后续规划不再选
     std::vector<uint32_t> rope_off;
+    // 调试截图开关。只有链验证任务会打开, 平时一律关着 —— 落盘是同步 IO, 会拖慢导航线程。
+    bool debug_capture = false;
 };
 
 } // namespace mapnavigator
