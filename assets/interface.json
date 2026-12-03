@@ -259,6 +259,7 @@
         "tasks/AeroSalvage.json",
         "tasks/ImportBluePrints.json",
         "tasks/AutoDailyMission.json",
+        "tasks/TeleportToLocation.json",
         // group: sanity_sink
         "tasks/ProtocolSpace.json",
         "tasks/AutoEssence/AutoEssence.json",
