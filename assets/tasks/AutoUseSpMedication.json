@@ -14,6 +14,7 @@
             "option": [
                 "AutoUseSpMedicationExpireWithinDays",
                 "AutoUseSpMedicationUseCount",
+                "AutoUseSpMedicationFlushExpiring",
                 "AutoUseSpMedicationMaxSanity"
             ]
         }
@@ -261,6 +262,143 @@
                     "max_hit": "{UseCount}"
                 }
             }
+        },
+        "AutoUseSpMedicationFlushExpiring": {
+            "label": "$option.AutoUseSpMedicationFlushExpiring.label",
+            "description": "$option.AutoUseSpMedicationFlushExpiring.description",
+            "type": "select",
+            "default_case": "Off",
+            "cases": [
+                {
+                    "name": "Off",
+                    "label": "$option.AutoUseSpMedicationFlushExpiring.cases.Off.label",
+                    "pipeline_override": {
+                        "AutoUseSpMedicationFlushLoop": {
+                            "enabled": false
+                        }
+                    }
+                },
+                {
+                    "name": "Days1",
+                    "label": "$option.AutoUseSpMedicationFlushExpiring.cases.Days1.label",
+                    "pipeline_override": {
+                        "AutoUseSpMedicationFlushLoop": {
+                            "enabled": true
+                        },
+                        "OCRRecognitionEmergencySanityBoosterRemainingTimeFlush": {
+                            "expected": [
+                                // @i18n-skip
+                                "^0小时",
+                                "^1小时",
+                                "^2小时",
+                                "^3小时",
+                                "^4小时",
+                                "^5小时",
+                                "^6小时",
+                                "^7小时",
+                                "^8小时",
+                                "^9小时",
+                                "^10小时",
+                                "^11小时",
+                                "^12小时",
+                                "^13小时",
+                                "^14小时",
+                                "^15小时",
+                                "^16小时",
+                                "^17小时",
+                                "^18小时",
+                                "^19小时",
+                                "^20小时",
+                                "^21小时",
+                                "^22小时",
+                                "^23小时",
+                                "^1天"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Days2",
+                    "label": "$option.AutoUseSpMedicationFlushExpiring.cases.Days2.label",
+                    "pipeline_override": {
+                        "AutoUseSpMedicationFlushLoop": {
+                            "enabled": true
+                        },
+                        "OCRRecognitionEmergencySanityBoosterRemainingTimeFlush": {
+                            "expected": [
+                                // @i18n-skip
+                                "^0小时",
+                                "^1小时",
+                                "^2小时",
+                                "^3小时",
+                                "^4小时",
+                                "^5小时",
+                                "^6小时",
+                                "^7小时",
+                                "^8小时",
+                                "^9小时",
+                                "^10小时",
+                                "^11小时",
+                                "^12小时",
+                                "^13小时",
+                                "^14小时",
+                                "^15小时",
+                                "^16小时",
+                                "^17小时",
+                                "^18小时",
+                                "^19小时",
+                                "^20小时",
+                                "^21小时",
+                                "^22小时",
+                                "^23小时",
+                                "^1天",
+                                "^2天"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Days3",
+                    "label": "$option.AutoUseSpMedicationFlushExpiring.cases.Days3.label",
+                    "pipeline_override": {
+                        "AutoUseSpMedicationFlushLoop": {
+                            "enabled": true
+                        },
+                        "OCRRecognitionEmergencySanityBoosterRemainingTimeFlush": {
+                            "expected": [
+                                // @i18n-skip
+                                "^0小时",
+                                "^1小时",
+                                "^2小时",
+                                "^3小时",
+                                "^4小时",
+                                "^5小时",
+                                "^6小时",
+                                "^7小时",
+                                "^8小时",
+                                "^9小时",
+                                "^10小时",
+                                "^11小时",
+                                "^12小时",
+                                "^13小时",
+                                "^14小时",
+                                "^15小时",
+                                "^16小时",
+                                "^17小时",
+                                "^18小时",
+                                "^19小时",
+                                "^20小时",
+                                "^21小时",
+                                "^22小时",
+                                "^23小时",
+                                "^1天",
+                                "^2天",
+                                "^3天"
+                            ]
+                        }
+                    }
+                }
+            ]
         },
         "AutoUseSpMedicationMaxSanity": {
             "type": "input",

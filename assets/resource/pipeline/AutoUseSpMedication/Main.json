@@ -23,6 +23,7 @@
         },
         "next": [
             "[JumpBack]AutoUseSpMedicationLoop",
+            "[JumpBack]AutoUseSpMedicationFlushLoop",
             "[JumpBack]AutoUseSpMedicationCloseUsePage",
             "EmptyNode"
         ]
