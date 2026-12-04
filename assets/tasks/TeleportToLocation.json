@@ -20,18 +20,92 @@
                 "Win32-Front"
             ],
             "option": [
-                "TeleportToLocationArea"
+                "TeleportToLocationRegion"
             ]
         }
     ],
     "option": {
-        "TeleportToLocationArea": {
+        "TeleportToLocationRegion": {
             "type": "select",
-            "label": "$option.TeleportToLocationArea.label",
+            "label": "$option.TeleportToLocationRegion.label",
+            "cases": [
+                {
+                    "name": "Dijiang",
+                    "label": "$option.TeleportToLocationRegion.cases.Dijiang.label",
+                    "option": [
+                        "TeleportToLocationDijiang"
+                    ]
+                },
+                {
+                    "name": "ValleyIV",
+                    "label": "$option.TeleportToLocationRegion.cases.ValleyIV.label",
+                    "option": [
+                        "TeleportToLocationValleyIV"
+                    ]
+                },
+                {
+                    "name": "Wuling",
+                    "label": "$option.TeleportToLocationRegion.cases.Wuling.label",
+                    "option": [
+                        "TeleportToLocationWuling"
+                    ]
+                }
+            ],
+            "default_case": "ValleyIV"
+        },
+        "TeleportToLocationDijiang": {
+            "type": "select",
+            "label": "$option.TeleportToLocationDijiang.label",
+            "cases": [
+                {
+                    "name": "Dijiang0",
+                    "label": "$option.TeleportToLocationDijiang.cases.Dijiang0.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldDijiang0"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Dijiang1",
+                    "label": "$option.TeleportToLocationDijiang.cases.Dijiang1.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldDijiang1"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Dijiang2",
+                    "label": "$option.TeleportToLocationDijiang.cases.Dijiang2.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldDijiang2"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Dijiang0"
+        },
+        "TeleportToLocationValleyIV": {
+            "type": "select",
+            "label": "$option.TeleportToLocationValleyIV.label",
             "cases": [
                 {
                     "name": "ValleyIVTheHub",
-                    "label": "$option.TeleportToLocationArea.cases.ValleyIVTheHub.label",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVTheHub.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -44,7 +118,7 @@
                 },
                 {
                     "name": "ValleyIVValleyPass",
-                    "label": "$option.TeleportToLocationArea.cases.ValleyIVValleyPass.label",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVValleyPass.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -57,7 +131,7 @@
                 },
                 {
                     "name": "ValleyIVAburreyQuarry",
-                    "label": "$option.TeleportToLocationArea.cases.ValleyIVAburreyQuarry.label",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVAburreyQuarry.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -70,7 +144,7 @@
                 },
                 {
                     "name": "ValleyIVOriginiumSciencePark",
-                    "label": "$option.TeleportToLocationArea.cases.ValleyIVOriginiumSciencePark.label",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVOriginiumSciencePark.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -83,7 +157,7 @@
                 },
                 {
                     "name": "ValleyIVOriginLodespring",
-                    "label": "$option.TeleportToLocationArea.cases.ValleyIVOriginLodespring.label",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVOriginLodespring.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -96,7 +170,7 @@
                 },
                 {
                     "name": "ValleyIVPowerPlateau",
-                    "label": "$option.TeleportToLocationArea.cases.ValleyIVPowerPlateau.label",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVPowerPlateau.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -106,10 +180,17 @@
                             }
                         }
                     }
-                },
+                }
+            ],
+            "default_case": "ValleyIVTheHub"
+        },
+        "TeleportToLocationWuling": {
+            "type": "select",
+            "label": "$option.TeleportToLocationWuling.label",
+            "cases": [
                 {
                     "name": "WulingJingyuValley",
-                    "label": "$option.TeleportToLocationArea.cases.WulingJingyuValley.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingJingyuValley.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -122,7 +203,7 @@
                 },
                 {
                     "name": "WulingWulingCity",
-                    "label": "$option.TeleportToLocationArea.cases.WulingWulingCity.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingWulingCity.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -135,7 +216,7 @@
                 },
                 {
                     "name": "WulingQingboStockade",
-                    "label": "$option.TeleportToLocationArea.cases.WulingQingboStockade.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingQingboStockade.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -148,7 +229,7 @@
                 },
                 {
                     "name": "WulingMarkerStone",
-                    "label": "$option.TeleportToLocationArea.cases.WulingMarkerStone.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingMarkerStone.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -161,7 +242,7 @@
                 },
                 {
                     "name": "WulingTestArea",
-                    "label": "$option.TeleportToLocationArea.cases.WulingTestArea.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingTestArea.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -174,7 +255,7 @@
                 },
                 {
                     "name": "WulingSwordVaultDale",
-                    "label": "$option.TeleportToLocationArea.cases.WulingSwordVaultDale.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingSwordVaultDale.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -187,7 +268,7 @@
                 },
                 {
                     "name": "WulingYinglungPass",
-                    "label": "$option.TeleportToLocationArea.cases.WulingYinglungPass.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingYinglungPass.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -200,7 +281,7 @@
                 },
                 {
                     "name": "WulingNorthWulingExclusionZone",
-                    "label": "$option.TeleportToLocationArea.cases.WulingNorthWulingExclusionZone.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingNorthWulingExclusionZone.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -213,7 +294,7 @@
                 },
                 {
                     "name": "WulingSnowyForest",
-                    "label": "$option.TeleportToLocationArea.cases.WulingSnowyForest.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingSnowyForest.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -226,7 +307,7 @@
                 },
                 {
                     "name": "WulingSisPainting",
-                    "label": "$option.TeleportToLocationArea.cases.WulingSisPainting.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingSisPainting.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -239,7 +320,7 @@
                 },
                 {
                     "name": "WulingOldDam",
-                    "label": "$option.TeleportToLocationArea.cases.WulingOldDam.label",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingOldDam.label",
                     "pipeline_override": {
                         "TeleportToLocationEntry": {
                             "custom_action_param": {
@@ -251,7 +332,7 @@
                     }
                 }
             ],
-            "default_case": "ValleyIVTheHub"
+            "default_case": "WulingJingyuValley"
         }
     }
 }
