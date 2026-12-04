@@ -123,16 +123,15 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "YellowConfirmButtonType2",
                     {
                         "recognition": {
                             "type": "OCR",
                             "param": {
                                 "roi": [
-                                    180,
-                                    180,
-                                    200,
-                                    100
+                                    60,
+                                    160,
+                                    300,
+                                    80
                                 ],
                                 "expected": [
                                     "快捷使用",
@@ -141,9 +140,28 @@
                                 ]
                             }
                         }
+                    },
+                    {
+                        "recognition": {
+                            "type": "OCR",
+                            "param": {
+                                "roi": [
+                                    860,
+                                    465,
+                                    390,
+                                    120
+                                ],
+                                "expected": [
+                                    "确认",
+                                    "確定",
+                                    "(?i)Confirm",
+                                    "확인"
+                                ]
+                            }
+                        }
                     }
                 ],
-                "box_index": 0
+                "box_index": 1
             }
         },
         "pre_wait_freezes": 100,
