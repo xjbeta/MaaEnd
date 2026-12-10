@@ -219,7 +219,7 @@ std::optional<ZiplineMountSpot> pick_exit_aim(const std::vector<Waypoint>& trail
     return std::nullopt;
 }
 
-// 把一条链铺成上游认得的 ZIPLINE 航点。
+// 把一条链铺成上游认得的滑索航点（INTERACT + zipline_hop）。
 //
 // 上游 zipline_ride_machine 自己会连跳: 一跳落地后 chain_continues 为真,
 // finish_hop 会跳过走位直接发下一跳, 所以这里不需要任何自定义执行器。
@@ -235,10 +235,13 @@ void append_chain_hops(
         const ChainTower& from = chain.towers[hop];
         const ChainTower& to = chain.towers[hop + 1];
 
+        // 上游现在用带 zipline_hop 的 INTERACT 航点表示上索点；
+        // 链首航点落在作者路线走到链首的位置，后续跳落在塔上。
+        const bool first_hop = hop == 0;
         Waypoint waypoint {
-            .x = from.px_x,
-            .y = from.px_y,
-            .action = ActionType::ZIPLINE,
+            .x = first_hop && head_stand ? head_stand->x : from.px_x,
+            .y = first_hop && head_stand ? head_stand->y : from.px_y,
+            .action = ActionType::INTERACT,
         };
         waypoint.strict_arrival = true;
         waypoint.target_deck_y = from.height;
@@ -270,10 +273,10 @@ void append_chain_hops(
         // 每一跳都要给, 不能只给链首: 连跳落在中间塔后要从脚下接着滑, 那时
         // 上索站位是空的, AdvanceMountSpot 会一步就判 unboardable 丢掉整条链
         // (实测 C→D 就这么退成走路)。中间塔没有作者路线参考点, 只有架子本身。
-        plan.mount_spots.push_back(ZiplineMountSpot { .x = from.px_x, .y = from.px_y });
         if (hop == 0 && head_stand && std::hypot(head_stand->x - from.px_x, head_stand->y - from.px_y) >= 1.0) {
             plan.mount_spots.push_back(ZiplineMountSpot { .x = head_stand->x, .y = head_stand->y });
         }
+        plan.mount_spots.push_back(ZiplineMountSpot { .x = from.px_x, .y = from.px_y });
         // 只有链尾那一跳需要下索后摆朝向
         if (hop + 2 == chain.towers.size() && exit_aim) {
             plan.exit_aim = *exit_aim;
@@ -325,7 +328,7 @@ bool splice_chain_into_route(
     append_chain_hops(&out->path, chain, exit_aim, head_stand);
     if (stop_at_tail) {
         // 3a. 验证任务: 交货那一段整段丢掉, 只补一个链尾落点当终点。
-        //     不能直接删干净: 最后一个 ZIPLINE 航点的坐标是「上索的那根塔」,
+        //     不能直接删干净: 最后一个滑索航点的坐标是「上索的那根塔」,
         //     把它当终点会让终点判据落在倒数第二根塔上, 人已经滑到链尾反而判没到。
         //
         //     优先用作者路线里那个交货接近点 —— 它就在链尾塔旁边 (实测差 3~4 px),
@@ -466,7 +469,7 @@ ChainRunResult RunZiplineChainRoute(MaaContext* context, const char* raw_param)
         return result;
     }
 
-    // 这一段自己带 ZIPLINE 航点, 不要再让上游规划器插一遍滑索
+    // 这一段自己带滑索航点, 不要再让上游规划器插一遍滑索
     param.zipline_enabled = false;
     param.normalize_position_via_navmesh = true;
     // authored_path 由 navigate_with_backend 自己赋值, 这里不要动:

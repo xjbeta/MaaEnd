@@ -353,18 +353,16 @@ Result finish_hop(Navigator* nav, const HopCompleted& done)
 
     NoteCanonicalFinalGoalConsumed(nav->session, CurrentAbsoluteNodeIndex(*nav->session), done.at, "zipline_ride_complete");
     NoteInteraction(nav->session);
-    // 上游单跳仍以 INTERACT 记录上索点；本地链式滑索铺的是 ZIPLINE 航点。
-    if (CurrentWaypoint(*nav->session).action == ActionType::ZIPLINE) {
-        LeaveCurrentWaypoint(nav->session, ActionType::ZIPLINE, "zipline_ride_complete");
-    } else {
-        LeaveCurrentWaypoint(nav->session, ActionType::INTERACT, "zipline_ride_complete");
-    }
+    // 上游单跳与本地链式滑索都用 INTERACT + zipline_hop 记录上索点。
+    const ActionType completed_action = CurrentWaypoint(*nav->session).action;
+    LeaveCurrentWaypoint(nav->session, completed_action, "zipline_ride_complete");
     // 连跳直接到了链尾: 链上剩下的滑索航点都已被这一趟越过, 一并消费掉,
     // 否则会从当前索引重新规划, 把人又送回刚滑过的那几段。
     if (done.reached_chain_tail) {
         size_t dropped = 0;
-        while (HasCurrentWaypoint(*nav->session) && CurrentWaypoint(*nav->session).action == ActionType::ZIPLINE) {
-            LeaveCurrentWaypoint(nav->session, ActionType::ZIPLINE, "zipline_chain_tail_skipped");
+        while (HasCurrentWaypoint(*nav->session) && CurrentWaypoint(*nav->session).zipline_hop.has_value()) {
+            const ActionType skipped_action = CurrentWaypoint(*nav->session).action;
+            LeaveCurrentWaypoint(nav->session, skipped_action, "zipline_chain_tail_skipped");
             ++dropped;
         }
         LogInfo << "Action: ZIPLINE chain tail reached in one ride; consumed remaining hops." << VAR(dropped);
@@ -452,13 +450,13 @@ bool SkipToHopUnderfoot(Navigator* nav, const char* reason)
     // 连跳会越过几跳直接停在链上更靠后的塔, 所以要在这段连续滑索里往前找
     // 「从脚下这根塔出发」的那一跳, 而不是只看紧邻的一跳。
     size_t departure = hop;
-    while (departure < path.size() && path[departure].action == ActionType::ZIPLINE) {
+    while (departure < path.size() && path[departure].zipline_hop.has_value()) {
         if (path[departure].zipline_hop && SameTower(path[departure].zipline_hop->mount, *underfoot)) {
             break;
         }
         ++departure;
     }
-    if (departure >= path.size() || path[departure].action != ActionType::ZIPLINE || !path[departure].zipline_hop
+    if (departure >= path.size() || !path[departure].zipline_hop
         || !SameTower(path[departure].zipline_hop->mount, *underfoot)) {
         return false;
     }

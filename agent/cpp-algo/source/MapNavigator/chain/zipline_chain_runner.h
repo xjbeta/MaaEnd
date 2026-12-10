@@ -27,7 +27,7 @@ struct ChainRunResult
 //   1. 门禁: 塔数据 + 标定 + 链数据, 三份对齐才继续
 //   2. 选链: 用交货点与链首锚点严格反查, 两端都得贴近
 //   3. 健康: 失败攒够次数的链直接拒绝, 不再浪费时间
-//   4. 铺航点: 把链换成上游认得的 ZIPLINE 航点, 执行交给 zipline_ride_machine
+//   4. 铺航点: 把链换成上游认得的滑索航点, 执行交给 zipline_ride_machine
 //   5. 跑导航, 结束后按落点结果更新链的长期健康状态
 //
 // raw_param 与 ZiplineChainAction 的 custom_action_param 同格式:
