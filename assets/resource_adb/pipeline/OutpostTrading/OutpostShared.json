@@ -22,5 +22,19 @@
             "repeat_count": 3,
             "interval_ms": 4000
         }
+    },
+    "OutpostTradingGoToCardiacRemediationStation": {
+        // 低帧率下点击可能被吞掉：点一次后轮询据点内界面，最多重试 3 次。
+        // 只覆盖 ADB/PlayCover，不改 PC 生成产物（该节点由 pipeline-generate 生成）。
+        "action": "Custom",
+        "custom_action": "RepeatUntilFoundAction",
+        "custom_action_param": {
+            "action": "Click",
+            "wait_nodes": [
+                "OutpostTradingInCardiacRemediationStation"
+            ],
+            "repeat_count": 3,
+            "interval_ms": 4000
+        }
     }
 }

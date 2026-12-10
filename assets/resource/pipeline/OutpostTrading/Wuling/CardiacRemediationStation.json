@@ -97,15 +97,7 @@
         ],
         "box_index": 1,
         "pre_delay": 0,
-        // 低帧率下点击可能被吞掉：点一次后轮询据点内界面，最多重试 3 次。
-        "action": "Custom",
-        "custom_action": "RepeatUntilFoundAction",
-        "custom_action_param": {
-            "action": "Click",
-            "wait_nodes": [
-                "OutpostTradingInCardiacRemediationStation"
-            ]
-        },
+        "action": "Click",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
