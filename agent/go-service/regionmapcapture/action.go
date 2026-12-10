@@ -24,7 +24,6 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/minicv"
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
@@ -455,9 +454,9 @@ func grab(ctrl *maa.Controller) (*image.RGBA, []uint8, bool) {
 		return nil, nil, false
 	}
 
-	rgba := minicv.ImageConvertRGBA(img)
+	rgba := toRGBA(img)
 	rect := image.Rect(mapCropX, mapCropY, mapCropX+mapCropW, mapCropY+mapCropH)
-	return rgba, grayscale(minicv.ImageCropRect(rgba, rect)), true
+	return rgba, grayscale(cropRGBA(rgba, rect)), true
 }
 
 // grabSettled 连拍直到画面静止。拖动带惯性，拍太早会拿到还在滑动的中间帧。

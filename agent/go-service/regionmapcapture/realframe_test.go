@@ -5,8 +5,6 @@ import (
 	"image/png"
 	"os"
 	"testing"
-
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/minicv"
 )
 
 // 用真实大地图截图做回归：合成图再多也测不出真实地图的平坦区、网格纹理
@@ -28,12 +26,12 @@ func loadRealGray(t *testing.T) []uint8 {
 	if err != nil {
 		t.Fatalf("decode %s: %v", path, err)
 	}
-	rgba := minicv.ImageConvertRGBA(img)
+	rgba := toRGBA(img)
 	if rgba.Rect.Dx() != 1280 || rgba.Rect.Dy() != 720 {
 		t.Fatalf("expected 1280x720, got %v", rgba.Rect)
 	}
 	// 取安全区，与生产路径一致
-	return grayscale(minicv.ImageCropRect(rgba, image.Rect(mapCropX, mapCropY, mapCropX+mapCropW, mapCropY+mapCropH)))
+	return grayscale(cropRGBA(rgba, image.Rect(mapCropX, mapCropY, mapCropX+mapCropW, mapCropY+mapCropH)))
 }
 
 // 真实地图上取两个已知偏移的窗口，位移必须能精确找回。
@@ -126,8 +124,8 @@ func TestRealPairShiftIsMeasurable(t *testing.T) {
 		if err != nil {
 			t.Fatalf("decode %s: %v", name, err)
 		}
-		rgba := minicv.ImageConvertRGBA(img)
-		return grayscale(minicv.ImageCropRect(rgba, image.Rect(mapCropX, mapCropY, mapCropX+mapCropW, mapCropY+mapCropH)))
+		rgba := toRGBA(img)
+		return grayscale(cropRGBA(rgba, image.Rect(mapCropX, mapCropY, mapCropX+mapCropW, mapCropY+mapCropH)))
 	}
 
 	a, b := load("frame_00.png"), load("frame_01.png")
