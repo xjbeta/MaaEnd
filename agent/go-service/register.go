@@ -36,6 +36,7 @@ import (
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/poststop"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/processrunning"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/repeataction"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/retrytask"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/runonce"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/schedule"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/common/sprayscan"
@@ -111,6 +112,7 @@ func registerAll() {
 	controllername.Register()
 	windowocclusion.Register()
 	repeataction.Register()
+	retrytask.Register()
 	poststop.Register()
 	processrunning.Register()
 	schedule.Register()
