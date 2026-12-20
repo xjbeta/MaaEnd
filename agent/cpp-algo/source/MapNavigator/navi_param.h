@@ -51,6 +51,8 @@ struct NaviParam
     // 本次导航中不可用的跳台实体 uid, 后续规划不再选
     std::vector<uint32_t> jump_pad_off;
     bool move_jump_enabled = true;
+    // 调试截图开关。只有链验证任务会打开, 平时一律关着 —— 落盘是同步 IO, 会拖慢导航线程。
+    bool debug_capture = false;
 };
 
 } // namespace mapnavigator

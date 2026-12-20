@@ -2,7 +2,9 @@ import {readFileSync} from "node:fs";
 
 import {BASE_NAV_ZONE_IMAGE_PARTS} from "../../MapNavigator/web/static/js/model.js";
 
-const catalogSource = JSON.parse(readFileSync(new URL("../../zmdmap/data/delivery_destinations.json", import.meta.url), "utf8"));
+const catalogSource = JSON.parse(
+    readFileSync(new URL("../../zmdmap/data/delivery_destinations.json", import.meta.url), "utf8"),
+);
 export const mapSources = catalogSource.maps ?? {};
 
 const routeSource = JSON.parse(readFileSync(new URL("./routes.json", import.meta.url), "utf8"));
@@ -125,12 +127,22 @@ function readMap(source, label) {
     return map;
 }
 
+// 按预制滑索链行走的终点。链数据只覆盖这几个，其余终点仍交给上游按距离推导。
+// 换地图或加新链时改这里；判定在运行时由 ZiplineChainAction 的门禁做，生成期只负责分发动作名。
+const ZIPLINE_CHAIN_DESTINATIONS = new Set([
+    "deliver_target_map02_lv005_01",
+    "deliver_target_map02_lv005_03",
+]);
+
 function shiftSource(source, offset, label) {
     if (offset === null) {
         return source;
     }
     const map = readMap(source, label);
-    const [width, height] = map.size ?? [];
+    const [
+        width,
+        height,
+    ] = map.size ?? [];
     const u = roundCoordinate(source.u + offset[0]);
     const v = roundCoordinate(source.v + offset[1]);
     if (!Number.isFinite(width) || !Number.isFinite(height) || u < 0 || u >= width || v < 0 || v >= height) {
@@ -285,7 +297,12 @@ function buildNameExpected(name, label) {
 // 人工路线的末点是裸坐标时挪到站位点；自动路线的末点 NAVMESH 已经落在站位点上。
 function withStandPoint(path, target) {
     const last = path.at(-1);
-    return Array.isArray(last) && last.length === 2 ? [...path.slice(0, -1), target] : path;
+    return Array.isArray(last) && last.length === 2
+        ? [
+              ...path.slice(0, -1),
+              target,
+          ]
+        : path;
 }
 
 // 路线末尾接交互点。末点是 NAVMESH 时原样保留并补 required：滑索规划会跳过不必经的点，层高要靠它带到底；
@@ -523,6 +540,8 @@ export const destinations = assertArray(catalogSource.destinations, "delivery_de
             verifyName,
             routeNode: buildRouteNode("Destination", id),
             zipRouteNode: buildRouteNode("Destination", id, true),
+            // 有预制链的终点走 ZiplineChainAction（共享核心），其余仍由上游 MapNavigateAction 规划
+            zipRouteAction: ZIPLINE_CHAIN_DESTINATIONS.has(id) ? "ZiplineChainAction" : "MapNavigateAction",
             retryRouteNode: buildRouteNode("DestinationRetry", id),
         };
     })
