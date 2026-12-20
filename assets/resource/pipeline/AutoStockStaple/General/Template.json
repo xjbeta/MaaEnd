@@ -127,6 +127,50 @@
             }
         }
     },
+    "AutoStockSoldOutMark": {
+        "desc": "识别列表已售罄区域的售罄文案（分区标题或售罄卡片上的「- 售罄 -」）",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    88,
+                    168,
+                    152,
+                    552
+                ],
+                "expected": [
+                    "已售罄",
+                    "已售完",
+                    // 售罄卡片上的完整文案为「- 售罄 -」，OCR 对装饰横线识别不稳定，截断匹配
+                    "售罄",
+                    "(?i)Sold\\s*Out",
+                    "完売"
+                ],
+                "replace": [
+                    "馨",
+                    "罄"
+                ]
+            }
+        }
+    },
+    "AutoStockStockZero": {
+        "desc": "识别售罄卡片左上角的「库存 0」",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    88,
+                    168,
+                    152,
+                    552
+                ],
+                // OCR 对中文与数字之间的空格识别不稳定，偶发把空白识别成竖线
+                "expected": [
+                    "库存[\\s|｜]*0"
+                ]
+            }
+        }
+    },
     "AutoStockCurrentStockBill": {
         "desc": "识别当前库存票据，用于获取当前库存",
         "recognition": {
