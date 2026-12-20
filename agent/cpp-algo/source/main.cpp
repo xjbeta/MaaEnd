@@ -25,6 +25,7 @@
 #include "MapLocator/MapLocateAction.h"
 #include "MapNavigator/MapNavigator.h"
 #include "MapNavigator/MapNavmeshQuery.h"
+#include "MapNavigator/chain/zipline_chain_action.h"
 #include "RealTimeTask/RealTimeTaskAction.h"
 #include "Test/test.h"
 #include "WorldMap/WorldMapFind.h"
@@ -158,6 +159,8 @@ int main(int argc, char** argv)
     MaaAgentServerRegisterCustomRecognition("CharacterRecognition", characterrecognition::CharacterRecognitionRun, nullptr);
     MaaAgentServerRegisterCustomRecognition("MapFind", worldmap::MapFindRun, nullptr);
     MaaAgentServerRegisterCustomAction("MapNavigateAction", mapnavigator::MapNavigateActionRun, nullptr);
+    // fork 本地: 按预制滑索链行走, 上游不接受边表所以不进上游文件
+    MaaAgentServerRegisterCustomAction("ZiplineChainAction", mapnavigator::chain::ZiplineChainActionRun, nullptr);
     MaaAgentServerRegisterCustomAction("RealTimeTaskAction", realtimetask::RealTimeTaskActionRun, nullptr);
 #if defined(MAAEND_HAVE_WEBVIEW2) || defined(MAAEND_HAVE_WEBKIT) || defined(__ANDROID__)
     // Android 由 MaaFwApp 提供网页，Linux 桌面仍由 go-service 注册同名动作。

@@ -244,6 +244,20 @@ NaviParam make_replan_param(const Navigator* nav, const std::vector<Waypoint>& a
         LogWarn << "Authored route replan disables running jumps: too many failed jumps this run." << VAR(nav->move_jump_failures);
     }
     replan_param.path.assign(authored.begin() + static_cast<std::ptrdiff_t>(slice_begin), authored.end());
+    // 预设链失败过就永久弃用它: 打开滑索让上游自己规划, 并把作者路线里我们插进去的
+    // 滑索航点剥掉 —— 否则 append_replaceable_span 看到「基线里已有滑索」就跳过规划,
+    // 于是既不走预设链也不让上游规划, 只剩走路。
+    if (nav->runtime_state.preset_chain_abandoned) {
+        replan_param.zipline_enabled = true;
+        replan_param.path.erase(
+            std::remove_if(
+                replan_param.path.begin(),
+                replan_param.path.end(),
+                [](const Waypoint& waypoint) { return waypoint.zipline_hop.has_value(); }),
+            replan_param.path.end());
+        LogInfo << "Preset chain abandoned; upstream zipline planning is enabled for the remaining route."
+                << VAR(replan_param.path.size());
+    }
     return replan_param;
 }
 

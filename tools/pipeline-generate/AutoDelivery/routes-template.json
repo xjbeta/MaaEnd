@@ -3,7 +3,7 @@
         "desc": "${Description}",
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "MapNavigateAction",
+        "custom_action": "${CustomAction}",
         "custom_action_param": "${ActionParam}",
         "post_delay": 0,
         "rate_limit": 0,

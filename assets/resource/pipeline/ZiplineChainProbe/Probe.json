@@ -1,0 +1,181 @@
+{
+    // 滑索链终点验证。只跑链、确认能滑到链尾, 不接单、不取货、不交货。
+    // 游戏内送货次数用完时靠它收数据: 传送回试验园区(锚点就在快递站旁), 跑链, 再传送。
+    // 单轮失败不中断后续轮次, 六轮都跑完才好统计。
+    //
+    // 路线不再各写一份: 直接复用 AutoDelivery 的 WithZipline 路线节点, 与送货任务
+    // 走完全相同的 path、同样的链数据、同一份健康状态。stop_at_tail 让它在链尾收工,
+    // 身上没有送货委托时也不会因为终点交互不存在而误判失败。
+    "ZiplineChainProbeMain": {
+        "desc": "滑索链终点验证入口: 两条线各 3 次",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "ZiplineChainProbeRound1"
+        ]
+    },
+    "ZiplineChainProbeRound1": {
+        "desc": "第 1 轮: 阿禾线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunAhHe"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound2"
+        ]
+    },
+    "ZiplineChainProbeRound2": {
+        "desc": "第 2 轮: 赵昭线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunZhaoZhao"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound3"
+        ]
+    },
+    "ZiplineChainProbeRound3": {
+        "desc": "第 3 轮: 阿禾线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunAhHe"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound4"
+        ]
+    },
+    "ZiplineChainProbeRound4": {
+        "desc": "第 4 轮: 赵昭线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunZhaoZhao"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound5"
+        ]
+    },
+    "ZiplineChainProbeRound5": {
+        "desc": "第 5 轮: 阿禾线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunAhHe"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeRound6"
+        ]
+    },
+    "ZiplineChainProbeRound6": {
+        "desc": "第 6 轮: 赵昭线",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingTestAreaIntegratedRDArea",
+                "ZiplineChainProbeRunZhaoZhao"
+            ],
+            "continue": true,
+            "strict": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ZiplineChainProbeDone"
+        ]
+    },
+    // 阿禾线: 复用送货任务的目的地路线节点, 只把终点判据改成「到链尾即成功」。
+    "ZiplineChainProbeRunAhHe": {
+        "desc": "跑阿禾线并确认滑到链尾",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ZiplineChainAction",
+        "custom_action_param": {
+            "map_id": "map02",
+            "route_node": "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00503WithZipline",
+            "stop_at_tail": true,
+            // 验证时留少量现场截图到 debug/record/zipline/, 送货任务不开
+            "debug_capture": true
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Action.Succeeded": "阿禾线滑到链尾",
+            "Node.Action.Failed": "阿禾线失败"
+        }
+    },
+    // 赵昭线: 同上
+    "ZiplineChainProbeRunZhaoZhao": {
+        "desc": "跑赵昭线并确认滑到链尾",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ZiplineChainAction",
+        "custom_action_param": {
+            "map_id": "map02",
+            "route_node": "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00501WithZipline",
+            "stop_at_tail": true,
+            "debug_capture": true
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Action.Succeeded": "赵昭线滑到链尾",
+            "Node.Action.Failed": "赵昭线失败"
+        }
+    },
+    "ZiplineChainProbeDone": {
+        "desc": "六轮结束",
+        "pre_delay": 0,
+        "post_delay": 0
+    }
+}
