@@ -189,7 +189,8 @@
             "type": "Click"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        // 等待奖励结算页出现时按 10Hz 轮询，避免无间隔连续截图
+        "rate_limit": 100,
         "next": [
             "AutoStockpileCheckBuyResult"
         ]
