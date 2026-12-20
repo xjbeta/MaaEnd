@@ -34,6 +34,18 @@ func boxToRect(box []int) maa.Rect {
 	return maa.Rect{box[0], box[1], box[2], box[3]}
 }
 
+// innerClickRect shrinks an OCR text box to its central area before handing it
+// to the framework's Click action. The framework picks a random point inside
+// the target rect; the raw OCR box sticks out past rounded button borders, and
+// a click on the border (2026-12-19 13:27:42, x=630 on a button starting at
+// x≈632) is not consumed by the game.
+func innerClickRect(box []int) maa.Rect {
+	x, y, w, h := box[0], box[1], box[2], box[3]
+	insetX := w / 5
+	insetY := h / 4
+	return maa.Rect{x + insetX, y + insetY, w - 2*insetX, h - 2*insetY}
+}
+
 // SeizeDeliveryJobsResetScanStateAction resets scan state (items + index).
 // Used by both EndpointMatched and ScanExhausted nodes.
 type SeizeDeliveryJobsResetScanStateAction struct{}
@@ -139,8 +151,8 @@ func (a *SeizeDeliveryJobsScanTargetAction) Run(ctx *maa.Context, arg *maa.Custo
 		return false
 	}
 
-	viewRect := boxToRect(item.ViewLocationBox)
-	acceptRect := boxToRect(item.AcceptBox)
+	viewRect := innerClickRect(item.ViewLocationBox)
+	acceptRect := innerClickRect(item.AcceptBox)
 
 	log.Debug().
 		Str("component", "SeizeDeliveryJobs").
