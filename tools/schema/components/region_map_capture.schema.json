@@ -1,0 +1,27 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "RegionMapCapture Component Schema",
+    "description": "RegionMapCaptureAction parameter definitions. Referenced by custom.action.schema.json.",
+    "$defs": {
+        "RegionMapCaptureParam": {
+            "type": "object",
+            "description": "把当前大地图按固定缩放铺成网格逐屏截图并拼成一张。调用前须已在地图界面、筛选只留滑索、缩到最小、面板已收起。",
+            "additionalProperties": false,
+            "properties": {
+                "output_dir": {
+                    "title": "Output Dir",
+                    "description": "输出目录，相对用户数据目录。省略时为 debug/regionmap。",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "max_pages": {
+                    "title": "Max Pages",
+                    "description": "最多截多少屏，防止在地图上绕圈。省略时为 24。",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 64
+                }
+            }
+        }
+    }
+}
