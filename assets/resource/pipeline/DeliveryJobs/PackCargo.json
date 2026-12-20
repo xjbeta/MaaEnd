@@ -263,12 +263,56 @@
         "next": [
             "[Anchor]DeliveryJobsNextPriority"
         ],
+        "on_error": [
+            "DeliveryJobsPriorityItemMissScroll"
+        ],
         // 与 DeliveryJobsItemListAtTop 同一套运行期状态，模板为
         // ListCompleteRecognition/DeliveryJobsItemListAtBottom.png：首次执行截模板并置 ready=true，
         // 装箱流程开始新一轮扫描时由 PipelineOverride 置回 false。
         "attach": {
             "ready": false
         }
+    },
+    "DeliveryJobsPriorityItemMissScroll": {
+        "desc": "当前优先级货物不在当前屏：向列表底部滑动一屏后回到优先级扫描",
+        "pre_delay": 0,
+        "action": "Swipe",
+        "begin": [
+            240,
+            540,
+            10,
+            10
+        ],
+        "end": [
+            240,
+            200,
+            10,
+            10
+        ],
+        "end_hold": 400,
+        "duration": 200,
+        "post_wait_freezes": 200,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "DeliveryJobsPriorityItemMissReset"
+        ]
+    },
+    "DeliveryJobsPriorityItemMissReset": {
+        "desc": "优先货物未找到并滑动后，将鼠标移出列表再继续扫描",
+        "pre_delay": 200,
+        "action": "TouchMove",
+        "target": [
+            0,
+            0,
+            1,
+            1
+        ],
+        "post_delay": 200,
+        "rate_limit": 0,
+        "next": [
+            "DeliveryJobsSelectPriorityItemLoop"
+        ]
     },
     "DeliveryJobsSelectItemScrollUp": {
         "desc": "向列表底部滑动一屏；静止后移鼠标到左上角，避免物品提示遮挡识别",
