@@ -280,25 +280,13 @@
     },
     // 售罄后按右上角「余额/上限」判断券是否溢出：溢出时播报提示，否则空节点接住，两种情况都结束本地区扫描。
     "AutoStockSoldOutValleyIV": {
-        "desc": "四号谷地已售罄：判断调度券是否已超过上限",
+        "desc": "四号谷地列表到底：售罄文案与「库存 0」同时命中，随后判断调度券是否已超过上限",
         "recognition": {
-            "type": "OCR",
+            "type": "And",
             "param": {
-                "roi": [
-                    0,
-                    0,
-                    274,
-                    720
-                ],
-                "expected": [
-                    "已售罄",
-                    "已售完",
-                    "(?i)Sold\\s*Out",
-                    "完売"
-                ],
-                "replace": [
-                    "馨",
-                    "罄"
+                "all_of": [
+                    "AutoStockSoldOutMark",
+                    "AutoStockStockZero"
                 ]
             }
         },
