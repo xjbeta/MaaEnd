@@ -33,7 +33,12 @@ func BuildLocationPlan(location string) (LocationPlan, error) {
 		return LocationPlan{}, fmt.Errorf("load item priorities: %w", err)
 	}
 	policy := priorityPolicySnapshot()
-	groups := orderLocationPlanGroups(groupsByLocation[location], policy.Strategy)
+	groups := groupsByLocation[location]
+	// 白名单只收窄可售范围，排序、优先槽位和最低单价仍按用户原有设置展示。
+	if len(policy.EvenSell) > 0 {
+		groups = filterGroupsByItemIDs(groups, policy.EvenSell)
+	}
+	groups = orderLocationPlanGroups(groups, policy.Strategy)
 	groups = prioritizeItemGroups(groups, policy.Preferred, policy.OnlyPreferred)
 	items, excludedOutOfStock, reserveSatisfied, excludedByUser, excludedByPrice := buildRuntimeLocationPlanItems(
 		groups,
@@ -51,6 +56,22 @@ func BuildLocationPlan(location string) (LocationPlan, error) {
 		ExcludedByUser:     excludedByUser,
 		ExcludedByPrice:    excludedByPrice,
 	}, nil
+}
+
+// filterGroupsByItemIDs 只保留用户显式指定的物品，保持原有稳定顺序。
+func filterGroupsByItemIDs(groups []itemPriorityGroup, itemIDs []string) []itemPriorityGroup {
+	allowed := make(map[string]struct{}, len(itemIDs))
+	for _, itemID := range itemIDs {
+		allowed[itemID] = struct{}{}
+	}
+	filtered := make([]itemPriorityGroup, 0, len(groups))
+	for _, group := range groups {
+		if _, ok := allowed[group.ItemID]; !ok {
+			continue
+		}
+		filtered = append(filtered, group)
+	}
+	return filtered
 }
 
 // orderLocationPlanGroups 使用当前静态选品策略生成进入据点时可展示的稳定售卖顺序。
@@ -137,6 +158,10 @@ func printRuntimeStockPriorityEnabled(ctx *maa.Context) {
 	maafocus.Print(ctx, runtimeStockPriorityEnabledMessage())
 }
 
+func printRuntimeEvenSellEnabled(ctx *maa.Context) {
+	maafocus.Print(ctx, runtimeEvenSellEnabledMessage())
+}
+
 func printRuntimeMinimumUnitPriceEnabled(ctx *maa.Context, minimumPrice int) {
 	maafocus.Print(ctx, runtimeMinimumUnitPriceEnabledMessage(minimumPrice))
 }
@@ -147,6 +172,10 @@ func runtimeOnlyPreferredEnabledMessage() string {
 
 func runtimeStockPriorityEnabledMessage() string {
 	return i18n.T("outposttrading.runtime.stock_priority_enabled")
+}
+
+func runtimeEvenSellEnabledMessage() string {
+	return i18n.T("outposttrading.runtime.even_sell_enabled")
 }
 
 func runtimeMinimumUnitPriceEnabledMessage(minimumPrice int) string {

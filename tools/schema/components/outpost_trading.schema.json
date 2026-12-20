@@ -196,6 +196,36 @@
                     ],
                     "properties": {
                         "operation": {
+                            "const": "reset_even_sell"
+                        },
+                        "enabled": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation"
+                    ],
+                    "properties": {
+                        "operation": {
+                            "const": "register_even_sell"
+                        },
+                        "item_id": {
+                            "type": "string"
+                        }
+                    }
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "operation"
+                    ],
+                    "properties": {
+                        "operation": {
                             "enum": [
                                 "adopt",
                                 "commit",

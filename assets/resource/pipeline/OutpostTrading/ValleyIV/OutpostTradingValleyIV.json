@@ -155,6 +155,246 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "OutpostTradingValleyIVInitializeEvenSellSession"
+        ]
+    },
+    "OutpostTradingValleyIVInitializeEvenSellSession": {
+        "desc": "切换四号谷地均匀售卖配置",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "reset_even_sell",
+            "enabled": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem1"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem1": {
+        "desc": "注册四号谷地第1个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem2"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem2": {
+        "desc": "注册四号谷地第2个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem3"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem3": {
+        "desc": "注册四号谷地第3个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem4"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem4": {
+        "desc": "注册四号谷地第4个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem5"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem5": {
+        "desc": "注册四号谷地第5个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem6"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem6": {
+        "desc": "注册四号谷地第6个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem7"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem7": {
+        "desc": "注册四号谷地第7个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem8"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem8": {
+        "desc": "注册四号谷地第8个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem9"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem9": {
+        "desc": "注册四号谷地第9个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem10"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem10": {
+        "desc": "注册四号谷地第10个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem11"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem11": {
+        "desc": "注册四号谷地第11个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem12"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem12": {
+        "desc": "注册四号谷地第12个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem13"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem13": {
+        "desc": "注册四号谷地第13个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingValleyIVRegisterEvenSellItem14"
+        ]
+    },
+    "OutpostTradingValleyIVRegisterEvenSellItem14": {
+        "desc": "注册四号谷地第14个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "OutpostTradingValleyIVPrepareOperatorCache"
         ]
     },
