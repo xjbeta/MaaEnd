@@ -153,6 +153,246 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "OutpostTrading${RegionPrefix}InitializeEvenSellSession"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}InitializeEvenSellSession": {
+        "desc": "切换${RegionDesc}均匀售卖配置",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "reset_even_sell",
+            "enabled": false
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem1"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem1": {
+        "desc": "注册${RegionDesc}第1个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem2"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem2": {
+        "desc": "注册${RegionDesc}第2个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem3"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem3": {
+        "desc": "注册${RegionDesc}第3个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem4"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem4": {
+        "desc": "注册${RegionDesc}第4个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem5"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem5": {
+        "desc": "注册${RegionDesc}第5个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem6"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem6": {
+        "desc": "注册${RegionDesc}第6个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem7"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem7": {
+        "desc": "注册${RegionDesc}第7个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem8"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem8": {
+        "desc": "注册${RegionDesc}第8个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem9"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem9": {
+        "desc": "注册${RegionDesc}第9个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem10"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem10": {
+        "desc": "注册${RegionDesc}第10个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem11"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem11": {
+        "desc": "注册${RegionDesc}第11个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem12"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem12": {
+        "desc": "注册${RegionDesc}第12个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem13"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem13": {
+        "desc": "注册${RegionDesc}第13个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTrading${RegionPrefix}RegisterEvenSellItem14"
+        ]
+    },
+    "OutpostTrading${RegionPrefix}RegisterEvenSellItem14": {
+        "desc": "注册${RegionDesc}第14个均匀售卖物品",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "OutpostTradingPrioritySession",
+        "custom_action_param": {
+            "operation": "register_even_sell",
+            "item_id": ""
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "OutpostTrading${RegionPrefix}PrepareOperatorCache"
         ]
     },

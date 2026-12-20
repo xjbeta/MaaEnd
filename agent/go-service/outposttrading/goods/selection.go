@@ -58,7 +58,12 @@ func selectGoodsTarget(
 	if !ok {
 		return "", recognized
 	}
+	// 白名单只限制「卖哪些」，策略、优先槽位和最低单价仍按用户原有设置生效。
+	evenSell := evenSellItemSet(policy.EvenSell)
 	if pending != "" {
+		if _, allowed := evenSell[pending]; len(evenSell) > 0 && !allowed {
+			return "", recognized
+		}
 		if observation, visible := observations[pending]; visible && stockCandidateAvailable(observation) {
 			if _, selectable := selectGoodsCandidate(
 				selector,
@@ -74,6 +79,11 @@ func selectGoodsTarget(
 
 	candidates := make([]sellstrategy.Candidate, 0, len(groups))
 	for _, group := range groups {
+		if len(evenSell) > 0 {
+			if _, allowed := evenSell[group.ItemID]; !allowed {
+				continue
+			}
+		}
 		observation, ok := observations[group.ItemID]
 		if !ok || !stockCandidateAvailable(observation) {
 			continue
@@ -98,6 +108,17 @@ func selectGoodsTarget(
 		return "", recognized
 	}
 	return selected.ItemID, recognized
+}
+
+func evenSellItemSet(itemIDs []string) map[string]struct{} {
+	if len(itemIDs) == 0 {
+		return nil
+	}
+	set := make(map[string]struct{}, len(itemIDs))
+	for _, itemID := range itemIDs {
+		set[itemID] = struct{}{}
+	}
+	return set
 }
 
 func stockCandidateAvailable(candidate sellstrategy.Candidate) bool {
