@@ -130,9 +130,14 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
+        "timeout": 800,
         "rate_limit": 0,
         "next": [
             "OutpostTradingConfirmTargetOperator"
+        ],
+        "on_error": [
+            "OutpostTradingTargetOperatorAlreadyAssigned",
+            "OutpostTradingSwipeTargetOperatorList"
         ]
     },
     "OutpostTradingConfirmTargetOperator": {
@@ -155,11 +160,16 @@
             ]
         },
         "post_delay": 0,
+        // 低帧率（VDM 14~17 fps）下点击派驻到界面切换实测超过 1.7 s，1200 ms 会在生效前超时
+        "timeout": 5000,
         "rate_limit": 0,
         "next": [
             "OutpostTradingTargetOperatorManagedConflict",
             "OutpostTradingTargetOperatorProtectedConflict",
             "OutpostTradingCloseTargetOperatorLiaison"
+        ],
+        "on_error": [
+            "OutpostTradingSwipeTargetOperatorList"
         ]
     },
     "OutpostTradingTargetOperatorManagedConflict": {
@@ -268,6 +278,46 @@
             "CloseButtonType1"
         ],
         "box_index": 1,
+        "pre_delay": 0,
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 150,
+            "target": [
+                45,
+                55,
+                1180,
+                620
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "OutpostTradingPrepareSellingOperatorLiaison"
+        ]
+    },
+    "OutpostTradingTargetOperatorAlreadyAssigned": {
+        "desc": "所选售卖用干员已是当前派驻干员（左下详情为售卖目标且按钮为撤下），关闭列表后重新核对",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingInOperatorLiaison",
+            "OutpostTradingCheckWithdrawText",
+            {
+                "recognition": "Custom",
+                "custom_recognition": "OutpostTradingCurrentBestOperator",
+                "custom_recognition_param": {
+                    "mode": "cache",
+                    "usage": "target",
+                    "roi": [
+                        70,
+                        565,
+                        200,
+                        45
+                    ]
+                }
+            },
+            "CloseButtonType1"
+        ],
+        "box_index": 3,
         "pre_delay": 0,
         "action": "Click",
         "post_wait_freezes": {
