@@ -1,0 +1,26 @@
+{
+    "TeleportToLocationEntry": {
+        "desc": "任务入口：传送到指定子区域的默认锚点",
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldValleyIVTheHubHubBase"
+            ]
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "TeleportToLocationDone"
+        ]
+    },
+    "TeleportToLocationDone": {
+        "desc": "传送完成",
+        "recognition": "DirectHit",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.TeleportToLocation.done"
+        }
+    }
+}

@@ -1,0 +1,338 @@
+{
+    "task": [
+        {
+            "name": "TeleportToLocation",
+            "label": "$task.TeleportToLocation.label",
+            "entry": "TeleportToLocationEntry",
+            "description": "$task.TeleportToLocation.description",
+            "group": [
+                "open_world"
+            ],
+            "controller": [
+                "ADB",
+                "CloudADB",
+                "PlayCover",
+                "Linux-Gamescope",
+                "Linux-ScreenCast",
+                "Linux-Wlroots",
+                "MacOS-Background",
+                "MacOS-Front",
+                "Win32-Front"
+            ],
+            "option": [
+                "TeleportToLocationRegion"
+            ]
+        }
+    ],
+    "option": {
+        "TeleportToLocationRegion": {
+            "type": "select",
+            "label": "$option.TeleportToLocationRegion.label",
+            "cases": [
+                {
+                    "name": "Dijiang",
+                    "label": "$option.TeleportToLocationRegion.cases.Dijiang.label",
+                    "option": [
+                        "TeleportToLocationDijiang"
+                    ]
+                },
+                {
+                    "name": "ValleyIV",
+                    "label": "$option.TeleportToLocationRegion.cases.ValleyIV.label",
+                    "option": [
+                        "TeleportToLocationValleyIV"
+                    ]
+                },
+                {
+                    "name": "Wuling",
+                    "label": "$option.TeleportToLocationRegion.cases.Wuling.label",
+                    "option": [
+                        "TeleportToLocationWuling"
+                    ]
+                }
+            ],
+            "default_case": "ValleyIV"
+        },
+        "TeleportToLocationDijiang": {
+            "type": "select",
+            "label": "$option.TeleportToLocationDijiang.label",
+            "cases": [
+                {
+                    "name": "Dijiang0",
+                    "label": "$option.TeleportToLocationDijiang.cases.Dijiang0.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldDijiang0"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Dijiang1",
+                    "label": "$option.TeleportToLocationDijiang.cases.Dijiang1.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldDijiang1"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Dijiang2",
+                    "label": "$option.TeleportToLocationDijiang.cases.Dijiang2.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldDijiang2"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Dijiang0"
+        },
+        "TeleportToLocationValleyIV": {
+            "type": "select",
+            "label": "$option.TeleportToLocationValleyIV.label",
+            "cases": [
+                {
+                    "name": "ValleyIVTheHub",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVTheHub.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldValleyIVTheHubHubBase"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ValleyIVValleyPass",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVValleyPass.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldValleyIVValleyPassValleyFort"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ValleyIVAburreyQuarry",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVAburreyQuarry.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldValleyIVAburreyQuarryQuarryEntrance"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ValleyIVOriginiumSciencePark",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVOriginiumSciencePark.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldValleyIVOriginiumScienceParkOriginiumSciencePark"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ValleyIVOriginLodespring",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVOriginLodespring.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldValleyIVOriginLodespringLogisticsArea"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "ValleyIVPowerPlateau",
+                    "label": "$option.TeleportToLocationValleyIV.cases.ValleyIVPowerPlateau.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldValleyIVPowerPlateauPowerPlantCommStation"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "ValleyIVTheHub"
+        },
+        "TeleportToLocationWuling": {
+            "type": "select",
+            "label": "$option.TeleportToLocationWuling.label",
+            "cases": [
+                {
+                    "name": "WulingJingyuValley",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingJingyuValley.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingJingyuValleyEcologicalResearchStation"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingWulingCity",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingWulingCity.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingWulingCityFangxingAvenue"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingQingboStockade",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingQingboStockade.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingQingboStockadeMainFort"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingMarkerStone",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingMarkerStone.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingMarkerStoneRestrictedArea"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingTestArea",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingTestArea.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingTestAreaIntegratedRDArea"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingSwordVaultDale",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingSwordVaultDale.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingSwordVaultDaleDeepGorgeVault"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingYinglungPass",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingYinglungPass.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingYinglungPassYSTFMainCamp"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingNorthWulingExclusionZone",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingNorthWulingExclusionZone.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingNorthWulingExclusionZoneSentryBase"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingSnowyForest",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingSnowyForest.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingSnowyForestSnowpriestessCabinWest"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingSisPainting",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingSisPainting.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingSisPaintingYuanyuanManor"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WulingOldDam",
+                    "label": "$option.TeleportToLocationWuling.cases.WulingOldDam.label",
+                    "pipeline_override": {
+                        "TeleportToLocationEntry": {
+                            "custom_action_param": {
+                                "sub": [
+                                    "SceneEnterWorldWulingOldDamDamCrest"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "WulingJingyuValley"
+        }
+    }
+}
