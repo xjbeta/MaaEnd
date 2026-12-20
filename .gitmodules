@@ -9,5 +9,5 @@
 	url = https://github.com/MaaEnd/MaaEndTestset
 [submodule "Android/MaaFwApp"]
 	path = Android/MaaFwApp
-	url = https://github.com/Aliothmoon/MaaFwApp.git
-	branch = main
+	url = https://github.com/xjbeta/MaaFwApp.git
+	branch = dev
