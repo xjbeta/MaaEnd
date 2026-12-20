@@ -261,6 +261,7 @@
         "tasks/AutoDailyMission.json",
         "tasks/TeleportToLocation.json",
         // group: sanity_sink
+        "tasks/AutoUseSpMedication.json",
         "tasks/ProtocolSpace.json",
         "tasks/AutoEssence/AutoEssence.json",
         "tasks/AutoEssence/Location/ChooseLocation.json",
