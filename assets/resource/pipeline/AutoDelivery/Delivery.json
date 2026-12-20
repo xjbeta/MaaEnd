@@ -360,7 +360,8 @@
         "action": "Custom",
         "custom_action": "AutoSwipeClickAction",
         "post_delay": 0,
-        "rate_limit": 0,
+        // 等待跳过确认按钮/奖励结算页出现时按 10Hz 轮询，避免无间隔连续截图
+        "rate_limit": 100,
         "next": [
             "AutoDeliverySkipChatConfirm",
             "AutoDeliveryCloseRewardDialog"
@@ -383,13 +384,14 @@
         "pre_delay": 0,
         "action": "Click",
         "post_delay": 0,
-        "rate_limit": 0,
+        // 确认后等待奖励结算页出现时按 10Hz 轮询，避免无间隔连续截图
+        "rate_limit": 100,
         "next": [
             "AutoDeliveryCloseRewardDialog"
         ]
     },
     "AutoDeliverySubmitGoods": {
-        "desc": "[运行时覆盖] 在送货目标附近识别交互按钮并提交货物；next 按终点类型重写成 NPC 进入对话 / 资源回收站直接出奖励结算框",
+        "desc": "[运行时覆盖] 在送货目标附近识别交互按钮并提交货物；next 按终点类型重写：NPC 先认对话跳过按钮、并列奖励结算框，资源回收站只认奖励结算框",
         "recognition": "And",
         "all_of": [
             "AutoDeliveryCheckSubmitGoodsTarget"
@@ -410,7 +412,8 @@
         "rate_limit": 0,
         "next": [
             // next 运行时由 AutoDeliveryResolveDestinationAction 按终点类型整体重写：
-            // ・NPC 终点 → [AutoDeliveryCheckSkipChatReady]，提交后先进入对话；
+            // ・NPC 终点 → [AutoDeliveryCheckSkipChatReady, AutoDeliveryCloseRewardDialog]，
+            //   提交后通常先进入对话；偶发直接弹奖励结算框时立即命中第二候选；
             // ・资源回收站终点 → [AutoDeliveryCloseRewardDialog]，提交后直接出奖励结算框。
             // 静态这里两个都留，只是「还没解析出终点就执行到本节点」时的兜底。
             "AutoDeliveryCheckSkipChatReady",

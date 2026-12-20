@@ -203,11 +203,18 @@ func buildDestinationNavigationOverride(dest destination, zip bool) map[string]a
 		}
 	}
 
-	// 提交货物后的画面由终点类型决定：NPC 终点先进入对话，资源回收站终点直接弹出奖励结算框。
-	// 两个画面同时挂在 next 里时，另一类终点的识别框有机会抢先命中，所以这里按终点类型写死单一路径。
-	override[submitGoodsNode] = map[string]any{
+	// 提交货物后的画面由终点类型决定：资源回收站终点直接弹出奖励结算框；NPC 终点先进入对话跳过按钮，
+	// 但实机出现过 NPC 终点不进对话、直接弹奖励框（2026-11-22 10:33「赵昭」、2026-12-18 12:47 送货），
+	// 所以 NPC 的 next 在跳过按钮之后并列奖励框，让这种画面立即命中，而不是等 next 超时 6 s 后走 on_error。
+	// 资源回收站终点只认奖励框，不并列对话跳过，避免对话类模板误命中。
+	submitGoods := map[string]any{
 		"next": submitGoodsFlow(dest.Kind),
 	}
+	if dest.Kind != destinationKindRecycleBin {
+		// 保留 on_error 作为 next 全部落空时的最后兜底（2026-11-22 首见时加的兜底）。
+		submitGoods["on_error"] = []string{closeRewardDialogNode}
+	}
+	override[submitGoodsNode] = submitGoods
 
 	// 交货图标只有十几像素，周围还有别的角色时容易命中别人的交互提示。
 	// 开启名称复核的终点额外要求提示文本命中该终点的名称；每次解析都显式重写 all_of，
@@ -254,10 +261,12 @@ func defaultDestinationFlow() []string {
 }
 
 // submitGoodsFlow 返回提交货物后要先识别的画面：
-// 资源回收站终点没有对话，直接出奖励结算框；NPC 终点先进入对话，等跳过按钮稳定再点。
+// 资源回收站终点没有对话，直接出奖励结算框；NPC 终点先进入对话，等跳过按钮稳定再点，
+// 但 NPC 提交后偶尔直接弹奖励结算框（不进对话），因此把奖励框作为第二候选并列在后面，
+// 正常对话画面仍优先命中对话跳过按钮。
 func submitGoodsFlow(kind string) []string {
 	if kind == destinationKindRecycleBin {
 		return []string{closeRewardDialogNode}
 	}
-	return []string{checkSkipChatReadyNode}
+	return []string{checkSkipChatReadyNode, closeRewardDialogNode}
 }
