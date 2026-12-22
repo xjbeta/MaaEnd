@@ -29,6 +29,9 @@ constexpr double kGateTolerancePx = 30.0;
 // 所以这里不设百分比, 只用绝对余量: 超上限直接拒, 逼近上限打告警。
 constexpr double kSpanWarnMarginWu = 5.0;
 
+// 森空岛记录的两塔高差取整到整数, 与真实高差最多差 1m; 与上游 zipline_leg_planner 同口径。
+constexpr double kRecordedRiseErrorWu = 1.0;
+
 std::filesystem::path chains_path()
 {
     return zipline::ZiplineStore::DefaultPath().parent_path() / kChainsFileName;
@@ -216,7 +219,8 @@ bool LoadChains(
         for (size_t i = 0; i + 1 < chain.towers.size(); ++i) {
             const ChainTower& a = chain.towers[i];
             const ChainTower& b = chain.towers[i + 1];
-            const double span = std::hypot(b.world_x - a.world_x, b.world_y - a.world_y, b.world_z - a.world_z);
+            const double rise = std::max(0.0, std::abs(b.world_y - a.world_y) - kRecordedRiseErrorWu);
+            const double span = std::hypot(b.world_x - a.world_x, rise, b.world_z - a.world_z);
             const double limit = std::min(catalog.frames.maxSpan(a.template_id), catalog.frames.maxSpan(b.template_id));
             if (limit <= 0.0 || span > limit) {
                 rejected->push_back(ChainReject {

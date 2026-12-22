@@ -205,7 +205,9 @@ def main():
                 if not a or not b:
                     continue
                 am, bm = a["mark"], b["mark"]
-                span = math.hypot(bm["x"] - am["x"], bm["y"] - am["y"], bm["z"] - am["z"])
+                # 森空岛高差取整到整数，扣掉最多 1m 误差；与 C++ catalog / 上游 #8035 同口径。
+                rise = max(0.0, abs(bm["y"] - am["y"]) - 1.0)
+                span = math.hypot(bm["x"] - am["x"], rise, bm["z"] - am["z"])
                 limit = min(a["type"]["max_span"], b["type"]["max_span"])
                 ok = span <= limit
                 print(f"      跨度 {i}->{i + 1}: {span:6.1f} / {limit:.0f} {'OK' if ok else '超限'}")
