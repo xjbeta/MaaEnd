@@ -90,39 +90,31 @@
             }
         }
     },
+    // 设备名标题行也带同款圆形图标，必须连同右侧「领取」文字一起识别；
+    // 这里保留图标框（box_index 0）给下方 Alt 点击的 target_offset 使用
     "AutoEssenceClickObtainButton": {
         "desc": "识别领取奖励的大世界按钮（ADB）；等待与复检流程沿用主 Pipeline",
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "roi": [
-                    660,
-                    280,
-                    290,
-                    320
+                "all_of": [
+                    "__AutoEssenceRecoEssenceObtainButton",
+                    "__AutoEssenceRecoEssenceObtainText"
                 ],
-                "template": "AutoEssence/EssenceObtain.png",
-                "green_mask": true,
-                "threshold": 0.55,
-                "order_by": "Score"
+                "box_index": 0
             }
         }
     },
     "AutoEssenceClickObtainButtonRecheck": {
         "desc": "再次识别领取奖励按钮并 Alt 点击（ADB）",
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "roi": [
-                    660,
-                    280,
-                    290,
-                    320
+                "all_of": [
+                    "__AutoEssenceRecoEssenceObtainButton",
+                    "__AutoEssenceRecoEssenceObtainText"
                 ],
-                "template": "AutoEssence/EssenceObtain.png",
-                "green_mask": true,
-                "threshold": 0.55,
-                "order_by": "Score"
+                "box_index": 0
             }
         },
         "action": {
