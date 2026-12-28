@@ -724,7 +724,10 @@
         "custom_action": "RepeatUntilNotFoundAction",
         "custom_action_param": {
             "custom_action": "AutoAltClickAction",
-            "wait_node": "VisitFriendsEnterShipSuccess"
+            // 不能用 VisitFriendsEnterShipSuccess 消失作为离开旧船判据：
+            // 新船同样命中该节点，过渡很快时会一直命中，3 次重试后误报 action_failed。
+            // 等“快速拜访下一位”按钮本身消失，再交给 next 的加载等待/进船成功链。
+            "wait_node": "VisitFriendsQuickVisitNext"
         },
         "next": [
             "[JumpBack]SceneWaitLoadingExit",
