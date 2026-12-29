@@ -1,0 +1,15 @@
+{
+    "AutoStockSwipeWuling": {
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "AutoStockStapleScrollAction",
+                "custom_action_param": {
+                    "gesture_node": "AutoStockStapleSwipeGesture"
+                }
+            }
+        },
+        "post_delay": 0
+    }
+}

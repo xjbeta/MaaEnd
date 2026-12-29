@@ -22,6 +22,7 @@
                 "AutoMissionExecuteQuest",
                 "AutoSellItemExecuteItemTaskAction",
                 "AutoStockStapleQuantityControlAction",
+                "AutoStockStapleScrollAction",
                 "AutoStockpile.ReconcileDecision",
                 "AutoStockpile.SelectItem",
                 "AutoSwipeClickAction",
