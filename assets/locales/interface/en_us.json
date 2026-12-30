@@ -2703,6 +2703,8 @@
     "task.BatchUseDetector.option.Times.input.error": "Please enter an integer greater than 0.",
     "task.BatchUseDetector.option.Times.input.label": "Count",
     "task.BatchUseDetector.option.Times.label": "Use Count",
+    "task.ClaimDeliveryJobs.description": "Enter the Depot Node and claim all completed or expired transferred commission rewards in \"Jobs I Transferred\".",
+    "task.ClaimDeliveryJobs.label": "Claim Transferred Commission",
     "task.ClaimSimulationRewards.description": "Automatically claim rewards in the simulation space.",
     "task.ClaimSimulationRewards.error_not_found": "Simulation UI not detected. Please switch manually.",
     "task.ClaimSimulationRewards.label": "🏆Claim Simulation Rewards",

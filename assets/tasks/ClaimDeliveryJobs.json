@@ -1,0 +1,25 @@
+{
+    "task": [
+        {
+            "name": "ClaimDeliveryJobs",
+            "label": "$task.ClaimDeliveryJobs.label",
+            "entry": "DailyTaskClaimDeliveryJobsMain",
+            "description": "$task.ClaimDeliveryJobs.description",
+            "group": [
+                "regional_development"
+            ],
+            "controller": [
+                "ADB",
+                "CloudADB",
+                "CloudWeb",
+                "Linux-Gamescope",
+                "Linux-ScreenCast",
+                "Linux-Wlroots",
+                "MacOS-Background",
+                "MacOS-Front",
+                "PlayCover",
+                "Win32-Front"
+            ]
+        }
+    ]
+}

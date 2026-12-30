@@ -232,6 +232,7 @@
         // group: regional_development
         "tasks/OutpostTrading.json",
         "tasks/DeliveryJobs.json",
+        "tasks/ClaimDeliveryJobs.json",
         "tasks/AutoStockpile.json",
         "tasks/EnvironmentMonitoring.json",
         "tasks/ExclusionZoneRebuilding.json",

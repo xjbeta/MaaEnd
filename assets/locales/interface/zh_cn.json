@@ -2703,6 +2703,8 @@
     "task.BatchUseDetector.option.Times.input.error": "请输入大于0的整数。",
     "task.BatchUseDetector.option.Times.input.label": "次数",
     "task.BatchUseDetector.option.Times.label": "使用次数",
+    "task.ClaimDeliveryJobs.description": "自动进入仓储节点，在「我转交的委托」中一键领取已完成或已超时委托的尾款奖励",
+    "task.ClaimDeliveryJobs.label": "领取转交委托",
     "task.ClaimSimulationRewards.description": "自动领取模拟空间内的奖励",
     "task.ClaimSimulationRewards.error_not_found": "未检测到[模拟空间]界面，请手动切换",
     "task.ClaimSimulationRewards.label": "🏆领取模拟空间奖励",
